@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>CoziPet</title>
-<meta name="claude:search" content="CoziPet, a cozy virtual pet and home decorating game. Find a box in the rain with a surprise cat or dog inside, adopt and name it, scrub it in the bathtub, take it to the toilet, learn recipes and cook them in a real oven, throw a ball, decorate a five-room dollhouse, and add friends with a copy-paste house code, and visit them on a map of rooftops. Pastel, thick outlines, soft music, played sideways on a phone.">
+<meta name="claude:search" content="CoziPet, a cozy virtual pet and home decorating game. Find a box in the rain with a surprise pet inside, from a kitten to a baby giraffe, adopt and name it, scrub it in the bathtub, take it to the toilet, learn recipes and cook them in a real oven, throw a ball, decorate a five-room dollhouse, and add friends with a copy-paste house code, and visit them on a map of rooftops. Pastel, thick outlines, soft music, played sideways on a phone.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CoziPet"><meta name="theme-color" content="#54343f">
+<style>html{background:#a5dbee}#boot{z-index:99;color:#fff4e6;-webkit-text-stroke:.14em #6b4652;paint-order:stroke fill;background:radial-gradient(95% 62% at 18% 118%,#8fc07e,#a9d192 99%,#a9d19200),radial-gradient(110% 60% at 78% 122%,#9cc98a,#bfdfa8 99%,#bfdfa800),linear-gradient(#a5dbee,#e6f4f3);flex-direction:column;justify-content:center;align-items:center;gap:4vmin;font:800 15vmin/1 "Baloo 2",ui-rounded,Arial Rounded MT Bold,system-ui,sans-serif;transition:opacity .35s;display:flex;position:fixed;inset:0}#boot.off{opacity:0;pointer-events:none}#boot b i{color:#ffb9b4;font-style:normal}#boot span{gap:2.5vmin;display:flex}#boot span i{background:#fff6e8;border-radius:50%;width:4vmin;height:4vmin;animation:.9s ease-in-out infinite hop;box-shadow:0 .6vmin #6b465255}#boot span i:nth-child(2){animation-delay:.15s}#boot span i:nth-child(3){animation-delay:.3s}@keyframes hop{0%,60%,to{transform:none}30%{transform:translateY(-3vmin)}}</style>
   <script type="module" src="./assets/game.js"></script>
-  <link rel="stylesheet" href="./assets/game.css">
 </head><body>
+<div id="boot" role="status" aria-label="CoziPet is opening"><b>Cozi<i>Pet</i></b><span><i></i><i></i><i></i></span></div>
 <p id="turn">Turn your phone sideways for a bigger house</p>
 <div id="stage"><div id="canvas"></div><div id="hud" hidden>
 <div id="care" class="sign"><b id="name"></b><div id="meters">
@@ -22,7 +23,7 @@
 <button class="round" data-open="settings" aria-label="Settings"><img data-art="ui/gear" alt=""></button></div>
 <button id="left" class="round side" aria-label="Look left">‹</button><button id="right" class="round side" aria-label="Look right">›</button>
 <div id="zoom"><button id="zoom-in" class="round" aria-label="Zoom in">+</button><button id="zoom-out" class="round" aria-label="Zoom out">−</button></div>
-<div id="edit" hidden><button id="flip">Flip</button><button id="store">Put away</button><button id="up" hidden></button><button id="sell-it"></button></div>
+<div id="edit" hidden><button id="turn-it" hidden>Rotate</button><button id="flip">Flip</button><button id="store">Put away</button><button id="up" hidden></button><button id="sell-it"></button></div>
 <p id="tip" role="status" hidden></p>
 <div id="tray" hidden></div>
 <button id="menu" aria-expanded="false" aria-controls="nav"><img data-art="ui/menu" alt=""><i id="menu-n" hidden></i><span id="menu-word">Menu</span></button>
@@ -33,6 +34,7 @@
 <button id="work"><img data-art="ui/cup" alt="">Café</button>
 <button id="plot"><img data-art="ui/garden" alt=""><i id="plot-n" hidden></i>Garden</button>
 <button id="supply"><img data-art="ui/supplies" alt="">Supplies</button>
+<button id="spa-go"><img data-art="ui/spa" alt="">Spa</button>
 <button id="rooms"><img data-art="ui/rooms" alt=""><i id="rooms-n" hidden></i>Rooms</button>
 <button id="games" data-open="games"><img data-art="ui/game-race" alt="">Games</button>
 <button data-open="album"><img data-art="ui/album" alt="">Album</button>
@@ -40,6 +42,6 @@
 <button data-open="events"><img data-art="ui/party" alt="">Events</button>
 <button data-open="friends"><img data-art="ui/friends" alt="">Friends</button></nav>
 <button id="leave" hidden><img data-art="ui/house-home" alt="">Go home</button>
-</div><div id="cafe" hidden></div><div id="garden" hidden></div><div id="supplies" hidden></div><div id="flats" hidden></div><div id="event" hidden></div><div id="wash" hidden></div><div id="cook" hidden></div><div id="game" hidden></div><div id="chapter" hidden></div><button id="snap" class="round" aria-label="Take a picture" hidden><img data-art="ui/camera" alt=""></button><div id="cover"></div><div id="fade"></div></div>
+</div><div id="cafe" hidden></div><div id="garden" hidden></div><div id="supplies" hidden></div><div id="flats" hidden></div><div id="event" hidden></div><div id="wash" hidden></div><div id="spa" hidden></div><div id="upclose" hidden></div><div id="cook" hidden></div><div id="game" hidden></div><div id="chapter" hidden></div><button id="snap" class="round" aria-label="Take a picture" hidden><img data-art="ui/camera" alt=""></button><div id="cover"></div><div id="fade"><p><span><i></i><i></i><i></i></span>Opening the door...</p></div></div>
 <dialog id="panel" aria-labelledby="panel-title"><header><h2 id="panel-title"></h2><p id="panel-note" role="status"></p><button id="close" class="round" aria-label="Close">×</button></header><div id="panel-body"></div></dialog>
 </body></html>
