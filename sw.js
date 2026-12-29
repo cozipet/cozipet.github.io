@@ -1,4 +1,4 @@
-const NAME='cozi-26cf706c9c5f',FILES=["index.html","assets/game.js","assets/art-house.js","assets/art-places.js","baloo-700.woff2","baloo-800.woff2","manifest.webmanifest","icon.png"];
+const NAME='cozi-6dab81045e90',FILES=["index.html","assets/game.js","assets/art-house.js","assets/art-places.js","baloo-700.woff2","baloo-800.woff2","manifest.webmanifest","icon.png"];
 addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'no-cache'}))))));
 addEventListener('install',e=>e.waitUntil(caches.match('assets/art.js').then(r=>r&&skipWaiting())));
 addEventListener('message',e=>{if(e.data==='go')skipWaiting()});
