@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>CoziPet</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<title>CoziPet</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="modulepreload" href="./assets/game.js"><script>navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(function(r){if(r&&r.waiting){navigator.serviceWorker.addEventListener("controllerchange",function(){location.reload()});r.waiting.postMessage("go")}})</script>
 <meta name="claude:search" content="CoziPet, a cozy virtual pet and home decorating game. Find a box in the rain with a surprise pet inside, from a kitten to a baby giraffe, adopt and name it, scrub it in the bathtub, take it to the toilet, learn recipes and cook them in a real oven, throw a ball, decorate a five-room dollhouse, and add friends with a copy-paste house code, and visit them on a map of rooftops. Pastel, thick outlines, soft music, played sideways on a phone.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CoziPet"><meta name="theme-color" content="#54343f">
@@ -36,10 +36,10 @@ turn(); addEventListener('resize', turn); window.bootTurn = turn; k.onclick = ()
 <button id="box"><img data-art="ui/storage" alt="">Storage</button>
 <button data-open="shop"><img data-art="ui/shop" alt="">Shop</button>
 <button data-open="recipes"><img data-art="ui/book" alt="">Recipes</button>
-<button id="work"><img data-art="ui/cup" alt="">Café</button>
-<button id="plot"><img data-art="ui/garden" alt=""><i id="plot-n" hidden></i>Garden</button>
-<button id="supply"><img data-art="ui/supplies" alt="">Supplies</button>
-<button id="spa-go"><img data-art="ui/spa" alt="">Spa</button>
+<button id="work"><img data-art="ui/cup" alt="">Pet Café</button>
+<button id="plot"><img data-art="ui/garden" alt=""><i id="plot-n" hidden></i>Pet Garden</button>
+<button id="supply"><img data-art="ui/supplies" alt="">Pet Mart</button>
+<button id="spa-go"><img data-art="ui/spa" alt="">Pet Spa</button>
 <button id="rooms"><img data-art="ui/rooms" alt=""><i id="rooms-n" hidden></i>Rooms</button>
 <button id="games" data-open="games"><img data-art="ui/game-tower" alt="">Games</button>
 <button data-open="album"><img data-art="ui/album" alt="">Album</button>
