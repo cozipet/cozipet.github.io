@@ -14,12 +14,13 @@ const b = document.getElementById('boot'), k = b.querySelector('button'), turn =
 turn(); addEventListener('resize', turn); window.bootTurn = turn; k.onclick = () => { window.early = true; k.className = 'on'; const p = document.querySelector('#cover #play'); if (p) p.click(); };
 const show = () => b.classList.remove('wait'); if (old) setTimeout(show, 2500); else { Promise.all([...b.querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(show); setTimeout(show, 1500); } })();</script>
 <div id="stage"><div id="canvas"></div><div id="hud" hidden>
-<div id="care" class="sign"><b id="name"></b><div id="meters">
+<div id="care" class="sign"><div id="who-am"><b id="name"></b><small id="parent"></small></div><div id="meters">
 <div data-care="food">Tummy<div class="bar"><i id="m-food"></i></div></div>
 <div data-care="bath">Fresh<div class="bar"><i id="m-clean"></i></div></div>
 <div data-care="joy">Joy<div class="bar"><i id="m-happy"></i></div></div>
-<div data-care="potty">Potty<div class="bar"><i id="m-potty"></i></div></div></div></div>
-<button id="stars" class="sign" data-open="stars" aria-label="Levels"><img data-art="ui/star" alt=""><b id="level"></b><b id="day-n"></b><span class="bar"><i id="m-star"></i></span></button>
+<div data-care="potty">Potty<div class="bar"><i id="m-potty"></i></div></div>
+<div data-care="sleep">Sleep<div class="bar"><i id="m-energy"></i></div></div></div></div>
+<button id="stars" class="sign" data-open="stars" aria-label="Levels"><img data-art="ui/star" alt=""><b id="level"></b><span id="clock"><img id="sky-n" alt=""><b id="day-n"></b></span><span class="bar"><i id="m-star"></i></span></button>
 <button id="quest" class="sign" data-open="earn" hidden></button>
 <div id="top"><button id="purse" class="sign" data-open="earn" aria-label="How to earn coins"><img data-art="ui/coin" alt="Coins"><span id="coins"></span></button>
 <button id="gems" class="sign" data-open="gems" aria-label="Diamond shop"><img data-art="ui/diamond" alt="Diamonds"><span id="gem-n">0</span></button>
@@ -30,6 +31,7 @@ const show = () => b.classList.remove('wait'); if (old) setTimeout(show, 2500); 
 <div id="zoom"><button id="my-deck" hidden>My terrace</button><button id="my-roof" hidden>My roof</button><button id="add-floor" hidden></button><button id="see-house" aria-label="See the whole house"></button></div>
 <div id="edit" hidden><button id="turn-it" aria-label="Rotate" title="Rotate" hidden><img data-art="ui/tool-turn" alt=""></button><button id="flip" aria-label="Flip" title="Flip"><img data-art="ui/tool-flip" alt=""></button><button id="carry" class="long" hidden></button><button id="store" aria-label="Put away" title="Put away"><img data-art="ui/tool-box" alt=""></button><button id="up" class="long" hidden></button><button id="sell-it" class="long"></button></div>
 <p id="tip" role="status" hidden></p>
+<div id="rest" hidden><img id="rest-pic" alt=""><span><b id="rest-say"></b><span class="bar"><i id="rest-bar"></i></span></span><button id="rest-go">Sleep now</button></div>
 <div id="tray" hidden></div>
 <button id="menu" aria-expanded="false" aria-controls="nav"><img data-art="ui/menu" alt=""><i id="menu-n" hidden></i><span id="menu-word">Menu</span></button>
 <nav id="nav">
@@ -50,6 +52,6 @@ const show = () => b.classList.remove('wait'); if (old) setTimeout(show, 2500); 
 <button data-open="events" id="nav-events"><img data-art="ui/party" alt="">Events</button>
 <button data-open="friends"><img data-art="ui/friends" alt="">Friends</button></nav>
 <button id="leave" hidden><img data-art="ui/house-home" alt="">Go home</button>
-</div><div id="cafe" hidden></div><div id="garden" hidden></div><div id="supplies" hidden></div><div id="flats" hidden></div><div id="event" hidden></div><div id="wash" hidden></div><div id="spa" hidden></div><div id="upclose" hidden></div><div id="cook" hidden></div><div id="game" hidden></div><div id="chapter" hidden></div><button id="snap" class="round" aria-label="Take a picture" hidden><img data-art="ui/camera" alt=""></button><div id="cover"></div><div id="fade"><p><span><i></i><i></i><i></i></span>Opening the door...</p></div></div>
+</div><div id="cafe" hidden></div><div id="garden" hidden></div><div id="supplies" hidden></div><div id="flats" hidden></div><div id="event" hidden></div><div id="wash" hidden></div><div id="spa" hidden></div><div id="upclose" hidden></div><div id="cook" hidden></div><div id="game" hidden></div><div id="chapter" hidden></div><button id="snap" class="round" aria-label="Take a picture" hidden><img data-art="ui/camera" alt=""></button><button id="pet-face" aria-label="Your pet at home" hidden><img alt=""><span><b></b><i class="bar"><i></i></i></span></button><div id="cover"></div><div id="fade"><p><span><i></i><i></i><i></i></span>Opening the door...</p></div></div>
 <dialog id="panel" aria-labelledby="panel-title"><header><div id="panel-art" aria-hidden="true"></div><h2 id="panel-title"></h2><p id="panel-note" role="status"></p><button id="close" class="round" aria-label="Close">×</button></header><div id="panel-body"></div></dialog>
 </body></html>
