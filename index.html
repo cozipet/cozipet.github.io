@@ -40,7 +40,7 @@ const show = () => b.classList.remove('wait'); if (old) setTimeout(show, 2500); 
 <button data-open="themes" id="nav-theme" hidden><img data-art="ui/party" alt=""><i id="theme-on" hidden>On</i>Theme</button>
 <button id="box"><img data-art="ui/storage" alt="">Storage</button>
 <button data-open="shop"><img data-art="ui/shop" alt="">Shop</button>
-<button data-open="recipes"><img data-art="ui/book" alt="">Recipes</button>
+<button data-open="recipes" id="nav-recipes"><img data-art="ui/book" alt="">Recipes</button>
 <button id="work"><img data-art="ui/cup" alt="">Pet Café</button>
 <button id="plot"><img data-art="ui/garden" alt=""><i id="plot-n" hidden></i>Pet Garden</button>
 <button id="supply"><img data-art="ui/supplies" alt="">Pet Mart</button>
@@ -48,9 +48,10 @@ const show = () => b.classList.remove('wait'); if (old) setTimeout(show, 2500); 
 <button id="rooms"><img data-art="ui/rooms" alt=""><i id="rooms-n" hidden></i>Rooms</button>
 <button id="games" data-open="games"><img data-art="ui/game-tower" alt="">Games</button>
 <button data-open="album"><img data-art="ui/album" alt="">Album</button>
-<button data-open="map"><img data-art="ui/map" alt="">Map</button>
+<button data-open="map" id="nav-map"><img data-art="ui/map" alt="">Map</button>
 <button data-open="events" id="nav-events"><img data-art="ui/party" alt="">Events</button>
-<button data-open="friends"><img data-art="ui/friends" alt="">Friends</button></nav>
+<button data-open="friends" id="nav-friends"><img data-art="ui/friends" alt="">Friends</button></nav>
+<button id="give" hidden><img data-art="ui/present" alt="">Gift</button>
 <button id="leave" hidden><img data-art="ui/house-home" alt="">Go home</button>
 </div><div id="cafe" hidden></div><div id="garden" hidden></div><div id="supplies" hidden></div><div id="flats" hidden></div><div id="event" hidden></div><div id="wash" hidden></div><div id="spa" hidden></div><div id="upclose" hidden></div><div id="cook" hidden></div><div id="game" hidden></div><div id="chapter" hidden></div><button id="snap" class="round" aria-label="Take a picture" hidden><img data-art="ui/camera" alt=""></button><button id="pet-face" aria-label="Your pet at home" hidden><img alt=""><span><b></b><i class="bar"><i></i></i></span></button><div id="cover"></div><div id="fade"><p><span><i></i><i></i><i></i></span>Opening the door...</p></div></div>
 <dialog id="panel" aria-labelledby="panel-title"><header><div id="panel-art" aria-hidden="true"></div><h2 id="panel-title"></h2><p id="panel-note" role="status"></p><button id="close" class="round" aria-label="Close">×</button></header><div id="panel-body"></div></dialog>
