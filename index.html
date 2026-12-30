@@ -241,6 +241,14 @@ html body #panel h3.more{grid-column:1/-1;margin:2px 0 -4px 4px;font-size:19px;f
 html body #panel .gamecard.tobuy{background:linear-gradient(#fff,#fff4d6)!important}html body #panel .gamecard.tobuy b{color:#8a4a1f;text-shadow:none}html body #panel .gamecard.tobuy .price{color:#fff;font-weight:800;text-shadow:var(--k-ink);background:var(--k-shine),#ffb52e;border:2px solid #fff;box-shadow:0 0 0 2px #7a3f22}
 html body #panel div.gamecard.shut{min-height:112px}
 html body #result,html body #result>div{background:linear-gradient(#fff,#ffeef6)!important}html body #result>img{background:radial-gradient(#fff 30%,#ffe3ee)!important}
+/* race: Jump lives at the side, off the track */
+#race-road{left:15%;right:calc(var(--rail) + 11%)}.two~#none,#game:has(#race-keys.two) #race-road{left:calc(var(--rail) + 8%);right:calc(var(--rail) + 8%)}
+#race-keys,#race-keys.two{inset:0 0 0 auto;width:var(--rail);right:0;left:auto;bottom:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:34px;background:linear-gradient(#fff,#ffe6ef 60%,#ffd3e2);border-left:4px solid #7a3f22;box-shadow:inset 5px 0 0 #fff;pointer-events:auto}
+#race-keys.two{left:0;right:0;width:auto;background:none;border:0;box-shadow:none;padding:0;justify-content:space-between;align-items:stretch;pointer-events:none}#race-keys .side{width:var(--rail);display:flex;align-items:flex-end;justify-content:center;padding-bottom:34px;background:linear-gradient(#fff,#ffe6ef 60%,#ffd3e2);border-right:4px solid #7a3f22}#race-keys .side+.side{border:0;border-left:4px solid #7a3f22;background:linear-gradient(#fff,#e6f3ff 60%,#cfe6ff)}
+#race-keys button{width:104px;height:104px;pointer-events:auto}#race-keys b{font-size:25px}
+@media (height<=480px){#race-keys button{width:82px;height:82px}#race-keys b{font-size:20px}#race-keys,#race-keys .side{padding-bottom:20px}#race-keys.two{padding:0}}
+html body #game header{z-index:3}
+html body #lying[data-floor=plain]>image{display:none}
 </style>
 <script>
 addEventListener("DOMContentLoaded",function(){var d=document,h=d.getElementById("hud");if(!h)return;var s=d.createElement("div");s.id="status";var r=d.createElement("div");h.insertBefore(s,h.firstChild);s.appendChild(d.getElementById("care"));s.appendChild(r);r.appendChild(d.getElementById("stars"));r.appendChild(d.getElementById("quest"))})

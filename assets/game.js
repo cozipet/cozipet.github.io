@@ -4608,7 +4608,7 @@ const pet3Turn = (anim, back) => back ? 180 : anim === `walk` ? 58 : 14;
 {
   let budget = 0, frame = 0, crowd = 0, turn = 2; // many pets take turns, so nobody stands frozen
   const proto = uc.prototype, load = proto.load, loadBack = proto.loadBack, draw = proto.draw, limb = proto.limb, paw = Object.getOwnPropertyDescriptor(proto, `paw`).get;
-  const beat = () => { frame++; budget = 2; turn = Math.max(3, Math.ceil(crowd / 2)); crowd = 0; requestAnimationFrame(beat); }; requestAnimationFrame(beat);
+  const beat = () => { frame++; budget = document.getElementById(`field`) ? 1 : 2; turn = Math.max(3, Math.ceil(crowd / 2)); crowd = 0; requestAnimationFrame(beat); }; requestAnimationFrame(beat);
   proto.load = async function (e) { const old = await load.call(this, e); await pet3Wait; return old; };
   proto.limb = function (...a) { if (!pet3) limb.apply(this, a); };
   proto.loadBack = function (e) { return loadBack.call(this, e); };
@@ -4622,7 +4622,7 @@ const pet3Turn = (anim, back) => back ? 180 : anim === `walk` ? 58 : 14;
     const n = this.cur ?? this.pose.n, m = e.getTransform(), scale = Math.max(.08, Math.min(1, Math.ceil(this.size * Math.hypot(m.a, m.b) * 10) / 10)), back = this.kneeling || this.turned, look = pet3Style(this.look, this.outfit, this.bare);
     crowd++;
     if (this.film3 !== this.anim) { this.film3 = this.anim; this.from3 = frame; }
-    const wild = (this.t + this.shift) % 9, film = pet3Film[this.anim] && !this.tweak && !this.now3 && frame - this.from3 > 14 && !(this.anim === `idle` && wild > 4.5 && wild < 7.7);
+    const wild = (this.t + this.shift) % 9, film = pet3Film[this.anim] && !this.tweak && !this.now3 && (this.ready3 || frame - this.from3 > 14) && !(this.anim === `idle` && wild > 4.5 && wild < 7.7);
     let shot = film ? pet3Shot(look, scale, this.anim, this.t, { eyes: this.mood.eyes, mouth: this.mood.mouth, yaw: this.yaw3 ?? pet3Turn(this.anim, back) }, pet3Plain, budget > 0) : null;
     if (shot?.fresh === void 0 && shot) { shot.fresh = 0; budget--; }
     let c = this.c3 ??= document.createElement(`canvas`); const w = Math.ceil(PET3_W * scale), h = Math.ceil(PET3_H * scale), sharp = c.width !== w || this.l3 !== look || this.b3 !== back || this.now3;
@@ -4953,11 +4953,13 @@ function liftCard(host, pay, say) {
 var raceTwo = false;
 async function raceGame(S, foe) {
   const two = raceTwo, cv = S.canvas, g = cv.getContext(`2d`), root = S.root, TAU = Math.PI * 2, LONG = 8600, N = two ? 2 : 4;
-  let W = 0, H = 0, k = 1, far, stand, lane, sprites = {};
+  let rail = 0, W = 0, H = 0, k = 1, far, stand, lane, sprites = {};
   const pic = n => sk(ye(ncHexes(de[n]))), art = {}, crowd = [];
-  await Promise.all(Object.entries({ bush: `ui/title-bush`, tree: `map/tree`, light: `map/tree-light` }).map(async ([k, n]) => { art[k] = await pic(n); }));
+  await Promise.all(Object.entries({}).map(async ([k, n]) => { art[k] = await pic(n); }));
   await pet3Wait; const breeds = [`calico`, `corgi`, `bunny`, `otter`, `husky`, `chick`, `panda`, `shiba`, `koala`, `goat`, `beagle`, `fox`, `hamster`, `persian`, `poodle`, `duck`, `siamese`, `bear`].filter(no), suits = Object.keys(pet3Wear).filter(n => !n.startsWith(`u-`));
   for (let i = 0; i < 5; i++) { const c = document.createElement(`canvas`), z = .3, p = nc(i % 3 ? `happy` : `idle`, .5).n; p.y = 0; p.eyeSy = 1; c.width = Math.ceil(PET3_W * z); c.height = Math.ceil(PET3_H * z); if (pet3) pet3Paint(c.getContext(`2d`), pet3Style({ breed: breeds[i % Math.min(10, breeds.length)], rare: false }, suits[(i * 5) % suits.length]), z, p, .5, { eyes: i % 2 ? `happy` : `open`, mouth: `smile`, yaw: 8 }); crowd.push(c); if (i % 3 === 2) await new Promise(r => setTimeout(r, 0)); }
+  // friends who cheer behind the finish line: 8 ready pictures for each, so it costs nothing in the race
+  const cheer = []; if (pet3) for (let i = 0; i < 4; i++) { const look = pet3Style({ breed: breeds[(i + 5) % breeds.length], rare: false }, suits[(i * 7 + 3) % suits.length]), run = []; for (let f = 0; f < 8; f++) { const c = document.createElement(`canvas`), z = .34, p = nc(`happy`, f / 8 * .9).n; p.eyeSy = 1; p.y = 0; c.width = Math.ceil(PET3_W * z); c.height = Math.ceil(PET3_H * z); pet3Paint(c.getContext(`2d`), look, z, p, f * .11, { eyes: `happy`, mouth: `open`, yaw: -16 }); run.push(c); await new Promise(r => setTimeout(r, 0)); if (!S.alive()) return; } cheer.push(run); }
   if (!S.alive()) return;
   const crew = two ? [] : S.crew.foes.slice(1, 3), who = [{ look: J, outfit: J.outfit, name: J.pet, me: 0 }, { look: foe.look, outfit: foe.outfit ?? `sweater`, name: foe.name, me: two ? 1 : -1 }, ...crew.map(e => ({ look: e.look ?? e, outfit: e.outfit ?? `sweater`, name: e.name ?? ``, me: -1 }))].slice(0, N);
   const color = [`#ff5d92`, `#3aa7f5`, `#ffb52e`, `#8f6cf0`];
@@ -4966,23 +4968,37 @@ async function raceGame(S, foe) {
   const top = () => H * .47, laneH = () => (H * .955 - top()) / N, foot = i => top() + laneH() * (i + .78);
   const size = () => two ? H / 2500 : H / 3250;
   const paint = () => {
-    W = root.clientWidth; H = root.clientHeight; k = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(W * k); cv.height = Math.round(H * k); cv.style.cssText = `position:absolute;inset:0;width:100%;height:100%;touch-action:none`;
+    rail = root.clientHeight < 500 ? 108 : 138; W = root.clientWidth - rail * (two ? 2 : 1); H = root.clientHeight; k = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(W * k); cv.height = Math.round(H * k); cv.style.cssText = `position:absolute;top:0;left:${two ? rail : 0}px;width:${W}px;height:100%;touch-action:none`; root.style.setProperty(`--rail`, rail + `px`);
     const T = top(), L = laneH();
     far = make(W, T + 4, q => {
       q.fillStyle = fade(q, 0, T, `#4fb4f7`, `#a9e2ff`, `#fff3d6`); q.fillRect(0, 0, W, T + 4);
       const s = q.createRadialGradient(W * .78, T * .3, 4, W * .78, T * .3, H * .34); s.addColorStop(0, `#fffbe0`); s.addColorStop(.22, `#fff6cf`); s.addColorStop(1, `#fff2a800`); q.fillStyle = s; q.fillRect(0, 0, W, T);
       for (const [x, y, z] of [[.14, .34, 1], [.45, .22, .7], [.93, .46, .9]]) { q.fillStyle = `#ffffffd9`; q.beginPath(); for (const [a, b, r] of [[-44, 4, 20], [-16, -9, 28], [18, -4, 25], [44, 5, 18]]) { q.moveTo(W * x + (a + r) * z, T * y + b * z); q.arc(W * x + a * z, T * y + b * z, r * z, 0, TAU); } q.fill(); }
     });
-    // a quiet little stadium: soft seats, only a few pets, nothing that jumps or flashes. 1300 wide
-    const sh = H * .35, put = (q, im, x, y, h) => { const w = h * im.width / im.height; q.drawImage(im, x - w / 2, y - h, w, h); };
-    stand = make(1300, sh, q => {
-      const sit = (c, x, y) => { const h = sh * .6; q.drawImage(crowd[c], x - h * PET3_W / PET3_H / 2, y - h * .74, h * PET3_W / PET3_H, h); };
-      put(q, art.tree, 60, sh * .5, sh * .46); put(q, art.light, 1240, sh * .5, sh * .46);
-      const body = (y, h, a, b) => { q.fillStyle = fade(q, y, y + h, a, b); q.fillRect(0, y, 1300, h); q.fillStyle = `#ffffffb0`; q.fillRect(0, y, 1300, 3); };
-      const seats = (y, z, off) => { for (let x = off; x < 1300; x += 100) { q.fillStyle = fade(q, y, y + z, `#d9e6fb`, `#bdd0f0`); q.beginPath(); q.roundRect(x + 11, y, 78, z + 12, 15); q.fill(); q.fillStyle = `#ffffff75`; q.beginPath(); q.roundRect(x + 20, y + 5, 60, 6, 3); q.fill(); } };
-      body(sh * .34, sh * .66, `#eef3fd`, `#dfe8f8`); seats(sh * .38, sh * .2, 0); sit(0, 350, sh * .7); sit(1, 850, sh * .7);
-      body(sh * .58, sh * .42, `#e8effb`, `#d5e0f4`); seats(sh * .62, sh * .2, 50); sit(2, 200, sh * .95); sit(3, 600, sh * .95); sit(4, 1100, sh * .95);
-      body(sh * .83, sh * .17, `#ffffff`, `#e9eefa`); q.fillStyle = `#8fb4ea40`; q.fillRect(0, sh * .965, 1300, sh * .035);
+    // a real little stadium: a roof, stairs, rows of seats, a few pets. It hardly moves and nothing flashes. 1440 wide
+    const sh = H * .37;
+    stand = make(1440, sh, q => {
+      const box = (x, y, w, h, r, ...c) => { q.fillStyle = fade(q, y, y + h, ...c); q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); };
+      const row = sh * .185, z = 62, y0 = sh * .3, guest = { 0: [[3, 0], [15, 1]], 1: [[8, 2], [20, 3]], 2: [[1, 4], [12, 0], [18, 2]] };
+      box(0, sh * .1, 1440, sh * .9, 0, `#c9d7ef`, `#dfe8f7`);
+      for (let x = 40; x < 1440; x += 240) { box(x, sh * .1, 10, sh * .3, 0, `#ffffff`, `#e6ecf8`); }
+      for (let r = 0; r < 3; r++) {
+        const y = y0 + r * row, tone = [[`#f7a8bf`, `#ec8dab`, `#d97898`], [`#f994b2`, `#ee7a9e`, `#d8658a`], [`#fb84a8`, `#ef6992`, `#d4547d`]][r];
+        // the step the row stands on
+        box(0, y + row * .62, 1440, row * .5, 0, `#f8fafe`, `#d3ddf0`); q.fillStyle = `#fff`; q.fillRect(0, y + row * .62, 1440, 2.5);
+        for (let i = 0; i < 23; i++) {
+          const x = i * z + 7; if (i === 5 || i === 11 || i === 17) continue;
+          q.fillStyle = `#5a4a7a1f`; q.beginPath(); q.ellipse(x + z * .43, y + row * .93, z * .4, row * .06, 0, 0, TAU); q.fill();
+          box(x + 1, y, z - 14, row * .74, 12, tone[0], tone[1]); q.fillStyle = `#ffffff66`; q.beginPath(); q.roundRect(x + 8, y + 4, z - 28, row * .13, 5); q.fill();
+          const g2 = guest[r].find(e => e[0] === i); if (g2) { const h = sh * .47, c = crowd[g2[1]]; q.drawImage(c, x + z * .39 - h * PET3_W / PET3_H / 2, y + row * .98 - h * .77, h * PET3_W / PET3_H, h); }
+          box(x - 3, y + row * .58, z - 6, row * .22, 8, tone[1], tone[2]); q.fillStyle = `#ffffff80`; q.beginPath(); q.roundRect(x + 3, y + row * .6, z - 18, 3, 2); q.fill();
+        }
+      }
+      // stairs between the blocks
+      for (const i of [5, 11, 17]) { const x = i * z + 2; box(x, y0, z - 6, sh * .56, 0, `#eef3fc`, `#e2eaf7`); for (let n = 0; n < 7; n++) { const y = y0 + n * sh * .08; box(x, y, z - 6, sh * .08, 0, `#ffffff`, `#c8d5ec`); } q.fillStyle = `#9fb4d8`; q.fillRect(x - 2, y0, 3, sh * .56); q.fillRect(x + z - 7, y0, 3, sh * .56); }
+      // the roof, and the wall in front
+      box(0, 0, 1440, sh * .13, 0, `#ffffff`, `#e8eefa`); box(0, sh * .13, 1440, sh * .035, 0, `#ff8fb1`, `#ef6f98`); q.fillStyle = `#4a5a8a24`; q.fillRect(0, sh * .165, 1440, sh * .035);
+      box(0, sh * .855, 1440, sh * .145, 0, `#ffffff`, `#e6edf9`); box(0, sh * .855, 1440, sh * .03, 0, `#ff8fb1`, `#ef6f98`);
     });
     // the lanes, 480 wide
     lane = make(480, H - T, q => {
@@ -4992,8 +5008,15 @@ async function raceGame(S, foe) {
       q.fillStyle = `#fff`; for (let i = 1; i < N; i++) { q.shadowColor = `#7a1f2a55`; q.shadowOffsetY = 2 * k; q.fillRect(0, i * L - 2, 480, 4); } q.shadowColor = `transparent`; q.shadowOffsetY = 0;
       for (const y of [0, L * N]) { q.fillStyle = `#fff`; q.fillRect(0, y, 480, 7); q.fillStyle = `#5a1f3a1f`; q.fillRect(0, y + 7, 480, 3); }
     });
-    const bh = L * (two ? .5 : .62), bw = bh * art.bush.width / art.bush.height;
-    sprites.hurdle = make(bw + 16, bh + 14, q => { q.fillStyle = `#5a1f3a3d`; q.beginPath(); q.ellipse(bw / 2 + 8, bh + 3, bw * .5, bh * .13, 0, 0, TAU); q.fill(); q.drawImage(art.bush, 8, 4, bw, bh); });
+    // a running hurdle: it stands across the lane, the far foot is higher in the picture
+    const hh = L * (two ? .42 : .56), lean = L * .3, deep = L * .5;
+    sprites.hurdle = make(lean + 34, hh + deep + 18, q => { q.translate(14, 6); const far = [lean, 0], near = [0, deep], bar = hh * .5;
+      q.fillStyle = `#5a1f3a2e`; q.beginPath(); q.moveTo(far[0] - 4, far[1] + hh + 2); q.lineTo(far[0] + 13, far[1] + hh + 2); q.lineTo(near[0] + 15, near[1] + hh + 5); q.lineTo(near[0] - 6, near[1] + hh + 5); q.fill();
+      for (const [x, y] of [far, near]) { q.strokeStyle = `#8fa3c8`; q.lineWidth = 6; q.beginPath(); q.moveTo(x, y + 4); q.lineTo(x, y + hh); q.lineTo(x + 11, y + hh); q.stroke(); q.strokeStyle = `#dfe8f8`; q.lineWidth = 2; q.beginPath(); q.moveTo(x - 1, y + 4); q.lineTo(x - 1, y + hh - 2); q.stroke(); }
+      const slab = (a, b, c) => { q.fillStyle = c; q.beginPath(); q.moveTo(far[0] + (near[0] - far[0]) * a - 3, far[1] + deep * a); q.lineTo(far[0] + (near[0] - far[0]) * b - 3, far[1] + deep * b); q.lineTo(far[0] + (near[0] - far[0]) * b - 3, far[1] + deep * b + bar); q.lineTo(far[0] + (near[0] - far[0]) * a - 3, far[1] + deep * a + bar); q.closePath(); q.fill(); };
+      q.lineWidth = 5; q.strokeStyle = `#b0466c`; q.beginPath(); q.moveTo(far[0] - 3, 0); q.lineTo(near[0] - 3, deep); q.lineTo(near[0] - 3, deep + bar); q.lineTo(far[0] - 3, bar); q.closePath(); q.stroke();
+      slab(0, 1, `#ffffff`); slab(0, .3, `#ff6f9f`); slab(.7, 1, `#ff6f9f`);
+      q.strokeStyle = `#ffffff`; q.lineWidth = 9; q.beginPath(); q.moveTo(far[0] + 1, 0); q.lineTo(near[0] + 1, deep); q.stroke(); });
     const pw = L * (two ? 1.5 : 2.1), ph = L * .5;
     sprites.pad = make(pw + 20, ph + 10, q => { const tilt = ph * .28, shape = (d, y = 0) => { q.beginPath(); q.moveTo(10 + tilt + d, 4 + d + y); q.lineTo(pw + 10 - d * 1.4, 4 + d + y); q.lineTo(pw + 10 - tilt - d, ph + 4 - d + y); q.lineTo(10 + d * 1.4, ph + 4 - d + y); q.closePath(); };
       q.lineWidth = 6; q.strokeStyle = `#fff`; shape(2); q.stroke(); q.fillStyle = q.createLinearGradient(0, 0, pw, 0); const f = q.createLinearGradient(0, 0, pw, 0); f.addColorStop(0, `#8b7bff`); f.addColorStop(.5, `#3aa7f5`); f.addColorStop(1, `#3fe0d0`); q.fillStyle = f; q.fill(); q.save(); q.clip(); q.fillStyle = `#ffffff4d`; q.fillRect(0, 0, pw + 20, ph * .42);
@@ -5004,12 +5027,12 @@ async function raceGame(S, foe) {
   paint();
   // the same track for everybody
   const things = []; { let x = 1000, n = 0; while (x < LONG - 600) { const t = n % 4 === 2 ? `pad` : `hurdle`; things.push({ t, x }); x += t === `pad` ? 520 : 430 + Math.random() * 230; n++; } }
-  const pets = await Promise.all(who.map(async (w, i) => { const a = new uc(w.look, w.outfit, size()); await a.load(k); a.dir = 1; a.t = i * .17; return { ...w, i, a, x: 0, v: 0, h: 0, up: 0, fast: 0, ouch: 0, next: 0, done: 0, wise: .74 + Math.random() * .16, pace: i === 1 ? 1 : .955 + Math.random() * .05 }; }));
+  const pets = await Promise.all(who.map(async (w, i) => { const a = new uc(w.look, w.outfit, size()); await a.load(k); a.dir = 1; a.ready3 = true; a.t = i * .17; return { ...w, i, a, x: 0, v: 0, h: 0, up: 0, fast: 0, ouch: 0, next: 0, done: 0, wise: .74 + Math.random() * .16, pace: i === 1 ? 1 : .955 + Math.random() * .05 }; }));
   if (!S.alive()) return;
   // where everyone is, on a small road above the track
   root.querySelector(`#timebar`).hidden = true; root.classList.add(`racing`);
   const road = document.createElement(`div`); road.id = `race-road`; road.innerHTML = `<i></i>` + pets.map(p => `<span style="--c:${color[p.i]}"><img src="${we(p.look, p.outfit)}" alt=""></span>`).join(``) + `<em></em>`; root.append(road);
-  const keys = document.createElement(`div`); keys.id = `race-keys`; keys.innerHTML = (two ? [0, 1] : [0]).map(i => `<button data-jump="${i}" style="--c:${color[i]}"><b>Jump</b>${two ? `<small>${Z(pets[i].name)}</small>` : ``}</button>`).join(``); if (two) keys.className = `two`; root.append(keys);
+  const keys = document.createElement(`div`); keys.id = `race-keys`; keys.innerHTML = (two ? [0, 1] : [0]).map(i => (two ? `<div class="side">` : ``) + `<button data-jump="${i}" style="--c:${color[i]}"><b>Jump</b>${two ? `<small>${Z(pets[i].name)}</small>` : ``}</button>` + (two ? `</div>` : ``)).join(``); if (two) keys.className = `two`; root.querySelector(`header`).before(keys);
   const heads = [...road.querySelectorAll(`span`)]; let live = false, time = 0, last = 0, cam = -W * .2, over = 0, roadW = 0, tick = 0; const bits = [];
   const jump = p => { if (live && p && !p.done && p.h <= 0 && p.ouch < .25) { p.up = 720; p.h = .01; X(`tap`); } };
   root.onpointerdown = e => { if (e.target.closest(`#game-close,#result`)) return; e.preventDefault(); const b = e.target.closest(`[data-jump]`); jump(pets[b ? +b.dataset.jump : two && e.clientX > innerWidth / 2 ? 1 : 0]); };
@@ -5037,15 +5060,16 @@ async function raceGame(S, foe) {
   };
   const draw = d => {
     g.setTransform(k, 0, 0, k, 0, 0); const T = top(); g.drawImage(far, 0, 0, W, far.h);
-    const sx = -(((cam * .05) % 1300) + 1300) % 1300; for (let x = sx; x < W; x += 1300) g.drawImage(stand, x, T - stand.h + 2, 1300.5, stand.h);
+    const sx = -(((cam * .05) % 1440) + 1440) % 1440; for (let x = sx; x < W; x += 1440) g.drawImage(stand, x, T - stand.h + 2, 1440.5, stand.h);
     const tx = -((cam % 480) + 480) % 480; for (let x = tx; x < W; x += 480) g.drawImage(lane, x, T, 480.5, lane.h);
     const gate = (s, at) => { const x = at - cam - 50; if (x > -230 && x < W + 20) g.drawImage(s, x, T - H * .2, s.w, s.h); };
     if (cam < 400) gate(sprites.start, 60);
+    if (cam + W > LONG) { const h = H * .27; cheer.forEach((run, i) => { const x = LONG + 215 + i * 92 - cam, y = T + 10 - Math.abs(Math.sin(time * 3.4 + i * 1.3)) * 5; g.fillStyle = `#5a1f3a2e`; g.beginPath(); g.ellipse(x, T + 9, h * .17, 5, 0, 0, TAU); g.fill(); g.drawImage(run[Math.floor(time * 7 + i * 3) % 8], x - h * PET3_W / PET3_H / 2, y - h * PET3_Y / PET3_H, h * PET3_W / PET3_H, h); }); }
     g.fillStyle = `#2f7a3a33`; g.fillRect(0, T - 1, W, 3); const near = things.map((t, n) => ({ ...t, n })).filter(t => t.x > cam - 200 && t.x < cam + W + 200), L = laneH();
     for (let i = 0; i < N; i++) {
       const p = pets[i], y = foot(i), px = p.x - cam;
       for (const t of near) if (t.t === `pad`) g.drawImage(sprites.pad, t.x - cam - sprites.pad.w * .5, y - sprites.pad.h * .56, sprites.pad.w, sprites.pad.h);
-      const hurdle = t => { const down = p.down?.[t.n], x = t.x - cam; g.save(); g.translate(x, y + 7); if (down) { g.scale(1.12, .62); } g.drawImage(sprites.hurdle, -sprites.hurdle.w / 2, -sprites.hurdle.h + 12, sprites.hurdle.w, sprites.hurdle.h); g.restore(); };
+      const hurdle = t => { const down = p.down?.[t.n], x = t.x - cam; g.save(); g.translate(x, y + L * .2); if (down) { g.transform(1, 0, -.9, .5, 0, 0); } g.drawImage(sprites.hurdle, -sprites.hurdle.w / 2, -sprites.hurdle.h + 12, sprites.hurdle.w, sprites.hurdle.h); g.restore(); };
       for (const t of near) if (t.t === `hurdle` && t.x < p.x) hurdle(t);
       g.fillStyle = `#5a1f3a38`; g.beginPath(); g.ellipse(px, y + 3, L * .36 * (1 - Math.min(.45, p.h / 300)), L * .075, 0, 0, TAU); g.fill();
       if (p.me >= 0) { g.strokeStyle = color[p.i]; g.lineWidth = 4; g.beginPath(); g.ellipse(px, y + 3, L * .44, L * .11, 0, 0, TAU); g.stroke(); }
@@ -5054,6 +5078,7 @@ async function raceGame(S, foe) {
       for (const t of near) if (t.t === `hurdle` && t.x >= p.x) hurdle(t);
     }
     gate(sprites.end, LONG);
+
     for (const b of bits) { b.y += b.v * d; b.r += d * 5; g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore(); }
   };
   const hud = () => { roadW ||= road.clientWidth; heads.forEach((e, i) => { e.style.transform = `translateX(${(Math.min(1, pets[i].x / LONG) * (roadW - 46)).toFixed(1)}px)`; }); const m = nth(placeOf(pets[0])), f = nth(placeOf(pets[1])); if (hud.was !== m + f) { hud.was = m + f; root.querySelector(`#mine`).textContent = m; root.querySelector(`#theirs`).textContent = f; } };
@@ -5061,11 +5086,12 @@ async function raceGame(S, foe) {
     if (!S.alive() || !cv.isConnected) return;
     const d = last ? Math.min(.04, (now - last) / 1000) : .016; last = now;
     if (live) { step(d); const mine = pets.filter(p => p.me >= 0); if (!over && mine.every(p => p.done) || over) { over += d; if (over > 1.5 && over < 9) { over = 10; const p = placeOf(pets[0]), t = pets[0].done.toFixed(1); keys.remove(); S.finish(p === 1 ? 1 : 0, p === 1 ? 0 : 1, two ? 0 : 1000 - Math.round(pets[0].done * 10), two ? `${pets[p === 1 ? 0 : 1].name} is the fastest!` : `${nth(p)} place in ${t} seconds`); } } }
-    else for (const p of pets) p.a.step(d);
+
     draw(d); if (++tick % 4 === 0) hud(); requestAnimationFrame(loop);
   };
   for (const p of pets) p.a.play(`idle`); S.score(`1st`, `1st`); root.querySelector(`#mine`).textContent = root.querySelector(`#theirs`).textContent = `–`;
   // the running steps are ready before the start, so the race is smooth from the first second
-  for (const p of pets) for (let i = 0; i < 12; i++) { if (!S.alive()) return; if (pet3) { const m = Math.max(.08, Math.min(1, Math.ceil(size() * k * 10) / 10)); pet3Shot(pet3Style(p.look, p.outfit, p.a.bare), m, `walk`, i * .06 + .01, { yaw: pet3Turn(`walk`) }, pet3Plain); } if (i % 4 === 3) await new Promise(r => setTimeout(r, 0)); }
+  for (const p of pets) for (let i = 0; i < 12; i++) { if (!S.alive()) return; if (pet3) { const m = Math.max(.08, Math.min(1, Math.ceil(size() * k * 10) / 10)), shot = pet3Shot(pet3Style(p.look, p.outfit, p.a.bare), m, `walk`, i * .06 + .01, { yaw: pet3Turn(`walk`) }, pet3Plain); shot.fresh = 0; g.drawImage(shot.c, 0, 0, 4, 4); } if (i % 2) await new Promise(r => requestAnimationFrame(r)); }
+  for (const run of cheer) for (const c of run) g.drawImage(c, 0, 0, 4, 4); g.clearRect(0, 0, cv.width, cv.height);
   requestAnimationFrame(loop); S.countdown(() => { live = true; S.say(``); });
 }
