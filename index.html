@@ -56,4 +56,62 @@ const show = () => b.classList.remove('wait'); if (old) setTimeout(show, 2500); 
 <button id="leave" hidden><img data-art="ui/house-home" alt="">Go home</button>
 </div><div id="cafe" hidden></div><div id="garden" hidden></div><div id="supplies" hidden></div><div id="flats" hidden></div><div id="event" hidden></div><div id="wash" hidden></div><div id="spa" hidden></div><div id="upclose" hidden></div><div id="cook" hidden></div><div id="game" hidden></div><div id="chapter" hidden></div><button id="snap" class="round" aria-label="Take a picture" hidden><img data-art="ui/camera" alt=""></button><button id="pet-face" aria-label="Your pet at home" hidden><img alt=""><span><b></b><i class="bar"><i></i></i></span></button><div id="cover"></div><div id="fade"><p><span><i></i><i></i><i></i></span>Opening the door...</p></div></div>
 <dialog id="panel" aria-labelledby="panel-title"><header><div id="panel-art" aria-hidden="true"></div><h2 id="panel-title"></h2><p id="panel-note" role="status"></p><button id="close" class="round" aria-label="Close">×</button></header><div id="panel-body"></div></dialog>
+<!-- the new start and the neighborhood lie over the game; the house is built behind them -->
+<style>#nc{position:fixed;inset:0;z-index:2147483000;background:#8ccbea;display:block}#nc[hidden]{display:block!important;visibility:hidden!important;pointer-events:none}#nc iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#nc iframe.off{visibility:hidden;pointer-events:none}</style>
+<div id="nc"><iframe id="nc-map" class="off" title="Neighborhood"></iframe><iframe id="nc-cover" title="CoziPet"></iframe></div>
+<script>(() => {
+  const $ = i => document.getElementById(i), nc = $('nc'), cov = $('nc-cover'), map = $('nc-map');
+  // a pet that is already saved is never touched
+  const known = () => { try { return Object.keys(localStorage).some(k => { if (!/^cozy-pet-(slot-\d+(-copy)?|save-2)$/.test(k)) return false; try { const s = JSON.parse(localStorage.getItem(k)); return !!(s && (s.pet || s.breed)); } catch { return true; } }); } catch { return false; } };
+  const screen = s => { nc.hidden = s === 'game'; cov.classList.toggle('off', s !== 'cover'); map.classList.toggle('off', s !== 'map'); };
+  const wait = (ready, then) => { if (ready()) then(); else setTimeout(() => wait(ready, then), 100); };
+  const loadMap = () => { if (!map.getAttribute('src')) { map.onload = show; map.src = 'start/map.html'; } };
+  // the friends' houses, and the pet as the game draws it when the new start has not made its own pictures
+  let walking = null;
+  const styled = () => new Promise(done => { try { const open = indexedDB.open('cozi-nc', 1); open.onupgradeneeded = () => open.result.createObjectStore('pic'); open.onerror = () => done(false); open.onsuccess = () => { const q = open.result.transaction('pic').objectStore('pic').get('pet'); q.onsuccess = () => done(!!q.result); q.onerror = () => done(false); }; } catch { done(false); } });
+  const show = () => wait(() => window.__cozi && $('cover').hidden, async () => {
+    const to = map.contentWindow; if (!to) return;
+    to.postMessage({ friends: window.__cozi.friends() }, '*');
+    if (!await styled()) { try { walking ??= window.__cozi.walk(); to.postMessage({ pet: await walking }, '*'); } catch (e) { console.warn('town pet', e); walking = null; } }
+  });
+  window.__town = { pass: false, show: () => { const had = map.getAttribute('src'); loadMap(); screen('map'); if (had) show(); } };
+  let started = false, job = 0;
+  const start = () => { if (started) return; started = true; wait(() => window.__cozi && $('cover').querySelector('#play'), () => { $('cover').querySelector('#play').click(); if ($('cover').querySelector('#who')) screen('game'); }); };
+  const PLACE = { shop: '#nav [data-open="shop"]', market: '#nav-recipes', mart: '#supply', flats: '#rooms', cafe: '#work', spa: '#spa-go', garden: '#plot', games: '#games', friends: '#nav-friends' };
+  const go = to => {
+    const mine = ++job; start();
+    if (to === 'home' || to === 'shop') screen('game');
+    wait(() => mine !== job || (window.__cozi && $('cover').hidden), () => {
+      if (mine !== job) return;
+      // a place the player has not reached is hidden in the game: the town says so and nothing opens
+      const door = PLACE[to] ? document.querySelector(PLACE[to]) : to === 'home' ? null : $('nav-map'); // a friend or a neighbor
+      if (door && door.hidden) { screen('map'); map.contentWindow?.postMessage({ locked: to }, '*'); return; }
+      screen('game');
+      wait(() => mine !== job || !$('hud').hidden, () => {
+        if (mine !== job) return;
+        if ($('panel').open) $('panel').close();
+        if (to === 'home') $('leave').click();
+        else if (PLACE[to]) door.click();
+        else { const lot = document.createElement('i'); lot.className = 'lot'; lot.dataset.go = to; $('panel-body').append(lot); lot.click(); lot.remove(); } // as the game's own map does
+      });
+    });
+  };
+  addEventListener('message', e => {
+    if (e.source !== cov.contentWindow && e.source !== map.contentWindow) return;
+    const m = e.data || {};
+    if (m.nc === 'play') {
+      window.__town.show(); start();
+      if (matchMedia('(pointer: coarse)').matches) document.documentElement.requestFullscreen?.().catch(() => {});
+    } else if (m.nc === 'go') go(String(m.to));
+    else if (m.nc === 'backup') { screen('game'); wait(() => window.__cozi && $('cover').querySelector('#had'), () => $('cover').querySelector('#had').click()); }
+    else if (m.nc === 'adopt') wait(() => window.__cozi, () => {
+      if (!known()) window.__cozi.newPet({ pet: String(m.pet), player: String(m.player), breed: String(m.coat), birthday: String(m.birthday), rare: !!m.rare, coins: Number(m.coins) || 0, diamonds: Number(m.gems) || 0 });
+      try { sessionStorage.setItem('nc-go', 'map'); } catch { /* the cover comes first then */ }
+      location.reload();
+    });
+  });
+  let back = null; try { back = sessionStorage.getItem('nc-go'); sessionStorage.removeItem('nc-go'); } catch { /* storage is off */ }
+  cov.src = 'start/index.html' + (known() ? '#known' : '');
+  if (known()) { loadMap(); start(); if (back === 'map') screen('map'); }
+})();</script>
 </body></html>
