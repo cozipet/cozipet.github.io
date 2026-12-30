@@ -69,7 +69,6 @@ html body #hud #care .bar{height:11px;border:2px solid #7a3f22!important;border-
 html body #hud .bar>i{box-shadow:inset 0 3px 0 #ffffff80;border-radius:99px}
 html body #hud #m-food{background:#ff9a3d!important}html body #hud #m-clean{background:#3fb4f5!important}html body #hud #m-happy{background:#ff6f9f!important}html body #hud #m-potty{background:#a87bf0!important}html body #hud #m-energy{background:#6f86f5!important}html body #hud #m-grow{background:#4cc97a!important}
 html body #hud #stars,html body #hud #quest,html body #hud #purse,html body #hud #gems,html body #hud #see-house,html body #hud #zoom button{position:relative;color:#fff!important;text-shadow:var(--nc-ink)!important;border:3px solid #fff!important;border-radius:19px}
-html body #hud #care,html body #hud #stars,html body #hud #quest{position:absolute}
 html body #hud #stars{background:#a07bf5!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
 html body #hud #stars b,html body #hud #stars #clock,html body #hud #stars #clock b{color:#fff!important}
 html body #hud #stars .bar{background:#5f3bb0;border:2px solid #fff!important;height:12px;border-radius:99px}html body #hud #stars .bar>i{background:linear-gradient(#ffe783,#ffb52e)!important}
@@ -93,7 +92,28 @@ html body #hud #stars .bar{background:#f6dfe6;border-color:#7a3f22!important}
 html body #hud #quest{background:#ffe3ec!important;color:#a8325f!important;text-shadow:none!important}
 html body #hud #zoom #my-deck,html body #hud #zoom #my-roof{background:#fff!important;color:#c93a70!important;text-shadow:none!important}
 html body #hud #add-floor,html body #hud #see-house{background:#ff76a3!important}
+/* the pet's card folds away, so the house is in full view: only what the pet needs now stays */
+html body #hud #status{position:absolute;top:10px;left:var(--l);display:flex;flex-direction:column;align-items:flex-start;gap:9px;pointer-events:none}
+html body #hud #status>*{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;transform:none;pointer-events:auto}html body #hud #status>[hidden]{display:none!important}
+html body #hud #care{cursor:pointer}
+html body #hud #fold{flex:none;width:30px;height:30px;min-width:0;min-height:0;padding:0;margin:0 -3px 0 0;border:0!important;border-radius:99px;background:#ff76a3;display:grid;place-items:center}
+html body #hud #fold::before{content:"";width:9px;height:9px;border:solid #fff;border-width:3px 3px 0 0;border-radius:2px;transform:translateX(2px) rotate(-135deg)}
+html body #hud #fold::after{content:"";position:absolute;inset:-9px}
+html body #hud .folded #fold::before{transform:translateX(-2px) rotate(45deg)}
+html body #hud #status.folded{flex-flow:row wrap;max-width:min(400px,46vw)}
+html body #hud .folded #parent,html body #hud .folded #clock,html body #hud .folded #stars .bar,html body #hud .folded #meters>div:not(:has(.low)){display:none!important}
+html body #hud .folded #meters:not(:has(.low)){display:none!important}
+html body #hud .folded #care,html body #hud .folded #stars,html body #hud .folded #quest{min-height:38px;padding:2px 11px;border-radius:19px}html body #hud .folded #care #name{font-size:16px}html body #hud .folded #stars{font-size:15px;gap:6px}html body #hud .folded #stars img{width:22px;height:22px}
+html body #hud .folded #quest[data-n]{font-size:0}html body #hud .folded #quest[data-n]::before{content:attr(data-n);font-size:14px}
+@media (height<=480px){html body #hud #status.folded{max-width:56vw}html body #hud #top,html body #hud #zoom,html body #hud #status{zoom:.84}html body #hud #menu,html body #hud #snap{zoom:.86}}
 </style>
+<script>
+addEventListener("DOMContentLoaded",function(){var d=document,c=d.getElementById("care"),h=d.getElementById("hud");if(!c||!h)return;var s=d.createElement("div"),b=d.createElement("button"),k="cozi-fold",o=null;s.id="status";b.id="fold";
+h.insertBefore(s,h.firstChild);["care","stars","quest"].forEach(function(i){var e=d.getElementById(i);e&&s.appendChild(e)});c.appendChild(b);
+function set(f){s.className=f?"folded":"";b.setAttribute("aria-label",f?"Show how the pet feels":"Hide how the pet feels");b.setAttribute("aria-expanded",String(!f))}
+try{o=localStorage.getItem(k)}catch(e){}set(o!=="0");
+c.addEventListener("click",function(e){if(e.target.closest("button")&&e.target.closest("button")!==b)return;var f=s.className!=="folded";set(f);try{localStorage.setItem(k,f?"1":"0")}catch(x){}})})
+</script>
 <script>
 // Happy little sounds for the cover and the town, made here (no sound files). After the game is entered, its own music plays.
 window.ncSound = (() => {
