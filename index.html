@@ -119,7 +119,9 @@ window.ncSound = (() => {
   // on by itself; only the speaker button on the cover turns it off
   const off = () => { try { return localStorage.getItem('cozi-quiet') === '1'; } catch { return false; } };
   const hz = m => 440 * 2 ** ((m - 69) / 12);
+  let wet = null;   // the rain
   const note = (m, t, len, vol, type = 'triangle', slide = 0) => {
+    if (wet && type !== 'sine') vol *= .4;
     const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(hz(m), t);
     if (slide) o.frequency.exponentialRampToValueAtTime(hz(m + slide), t + len);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
@@ -153,6 +155,16 @@ window.ncSound = (() => {
     pop() { wake(); if (ac && !off() && where !== 'game') note(79, ac.currentTime, 0.1, 0.16, 'sine', 9); },
     cheer() { wake(); if (ac && !off()) [72, 76, 79, 84].forEach((m, i) => note(m, ac.currentTime + i * 0.08, 0.35, 0.16)); },
     toggle() { const quiet = !off(); try { localStorage.setItem('cozi-quiet', quiet ? '1' : '0'); } catch { /* storage is off */ } wake(); level(); return !quiet; },
+    // soft rain with drops, only while the box is in the street
+    rain(on) {
+      if (!on) { if (wet) { const w = wet; wet = null; clearInterval(w.t); w.g.gain.setTargetAtTime(0, ac.currentTime, 0.35); setTimeout(() => w.s.stop(), 2000); } return; }
+      wake(); if (!ac || wet) return;
+      const n = ac.sampleRate * 3, buf = ac.createBuffer(2, n, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let a = 0, b = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; a = .97 * a + .03 * w; b = .6 * b + .4 * w; d[i] = a * 1.6 + b * .3; } for (let i = 0; i < 4000; i++) { const k = i / 4000; d[i] = d[i] * k + d[n - 4000 + i] * (1 - k); } }
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.loop = true; s.loopEnd = (n - 4000) / ac.sampleRate; f.type = 'lowpass'; f.frequency.value = 5200;
+      g.gain.value = 0; g.gain.setTargetAtTime(.34, ac.currentTime, .5); s.connect(f).connect(g).connect(out); s.start();
+      wet = { s, g, t: setInterval(() => { if (ac.state === 'running' && !document.hidden) note(80 + Math.random() * 14, ac.currentTime + Math.random() * .1, .07, .03 + Math.random() * .03, 'sine', -7); }, 170) };
+    },
     on: () => !off(), state: () => ac?.state,
   };
 })();
