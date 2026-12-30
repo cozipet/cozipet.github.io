@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CoziPet: getting the new game</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="favicon-48.png">
+<style>@font-face{font-family:B;src:url(baloo-800.woff2)}*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px;background:linear-gradient(#bfe6ff,#ffe6ef);font:800 18px/1.35 B,system-ui,sans-serif;color:#54343f;text-align:center}main{width:min(340px,100%);background:#fffaf3;border:4px solid #6b4652;border-radius:28px;padding:20px 22px;box-shadow:0 10px 24px #54343f30}h1{margin:0 0 4px;font-size:24px;color:#d6336c}p{margin:0 0 14px}#bar{height:18px;border-radius:9px;background:#f3dfcb;overflow:hidden}#bar i{display:block;height:100%;background:#ff7fa5;border-radius:9px;transform:scaleX(.03);transform-origin:0;transition:transform .4s}button{margin-top:16px;width:100%;min-height:50px;border:0;border-radius:999px;background:#ff5f8f;color:#fff;font:inherit;font-size:20px;box-shadow:0 5px #b52f5c}[hidden]{display:none!important}</style></head>
+<body><main><h1 id="t">Getting the new CoziPet</h1><p id="s" role="status">Your pet and your house are safe. Please keep this page open.</p><div id="bar"><i></i></div><button id="b" hidden>Play</button></main>
+<script>
+// Brings a phone that still has an old saved copy to the newest game. Never touches saves.
+(async()=>{const $=i=>document.getElementById(i),bar=x=>$('bar').firstChild.style.transform='scaleX('+Math.max(.03,Math.min(1,x))+')',home=()=>location.replace('./');
+ const end=(t,s,b,f)=>{$('t').textContent=t;$('s').textContent=s;$('b').textContent=b;$('b').hidden=false;$('b').onclick=f};
+ const done=()=>{bar(1);end('The new CoziPet is ready!','Close other CoziPet tabs, then play.','Play',home)};
+ const oops=()=>end('Oh no, it stopped','Check your internet, then try again. Your pet is safe.','Try again',()=>location.reload());
+ try{const sw=navigator.serviceWorker;if(!sw)return done();const r=await sw.getRegistration('./');if(!r)return done();
+  const src=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),name=(src.match(/NAME='([^']+)'/)||[])[1],all=(src.match(/FILES=(\[.*?\])/)||[])[1],n=all?JSON.parse(all).length:50;
+  await r.update();const t0=Date.now();let still=0,had=-1;
+  const tick=setInterval(async()=>{if(!await caches.has(name))return;const k=(await(await caches.open(name)).keys()).length;bar(k/n)},500);
+  for(;;){if(r.waiting)r.waiting.postMessage('go');else if(!r.installing&&r.active&&r.active.state==='activated'){clearInterval(tick);return await caches.has(name)?done():oops()}
+   await new Promise(f=>setTimeout(f,400));const k=await caches.has(name)?(await(await caches.open(name)).keys()).length:0;if(k!==had){had=k;still=Date.now()}if(Date.now()-still>120000){clearInterval(tick);return oops()}}
+ }catch(e){oops()}})();
+</script></body></html>
