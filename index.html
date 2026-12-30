@@ -177,7 +177,9 @@ window.ncSound = (() => {
   turn(); addEventListener('resize', turn); window.bootTurn = turn;
   const full = () => { if (matchMedia('(pointer: coarse)').matches) document.documentElement.requestFullscreen?.().catch(() => {}); };
   // a pet that is already saved is never touched
-  const known = () => { try { return Object.keys(localStorage).some(k => { if (!/^cozy-pet-(slot-\d+(-copy)?|save-2)$/.test(k)) return false; try { const s = JSON.parse(localStorage.getItem(k)); return !!(s && (s.pet || s.breed)); } catch { return true; } }); } catch { return false; } };
+  // once: a game that already has the new house is copied to the new place. Old houses stay where they are and are not opened
+  try { if (!localStorage.getItem('cozy-pet-fresh')) { for (const n of [1, 2, 3]) for (const c of ['', '-copy']) { const v = localStorage.getItem('cozy-pet-slot-' + n + c); let s = null; try { s = JSON.parse(v); } catch {} if (s && s.wide && !localStorage.getItem('cozy-pet-home-' + n + c)) localStorage.setItem('cozy-pet-home-' + n + c, v); } localStorage.setItem('cozy-pet-fresh', '1'); } } catch {}
+  const known = () => { try { return Object.keys(localStorage).some(k => { if (!/^cozy-pet-home-\d+(-copy)?$/.test(k)) return false; try { const s = JSON.parse(localStorage.getItem(k)); return !!(s && (s.pet || s.breed)); } catch { return true; } }); } catch { return false; } };
   const screen = s => { window.ncSound.mode(s); nc.hidden = s === 'game'; cov.classList.toggle('off', s !== 'cover'); map.classList.toggle('off', s !== 'map'); if (s === 'game' || (s === 'map' && mapReady)) drop(); };
   // the town is painted: only then may the big game file take the phone's time
   let painted; const town = new Promise(ok => { painted = ok; });
