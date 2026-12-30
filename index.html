@@ -60,6 +60,40 @@ html body .gold{background:linear-gradient(#ffe783,#ffc93f 48%,#ffa726)!importan
 html body #panel,html body dialog:not(#photo){border:5px solid #fff!important;box-shadow:0 0 0 4px #7a3f22,0 14px 30px #2b2a1a66!important;background:linear-gradient(#fffefb,#fff0da)!important}
 html body .bar{border-color:#7a3f22!important}
 </style>
+<style id="nc-hud">
+/* the house's buttons are candy like the Menu: pink is the first thing to tap, colors come next, white is quiet */
+html body #hud{--nc-rim:0 0 0 3px #7a3f22;--nc-ink:-1px -1px 0 #7a3f22,1px -1px 0 #7a3f22,-1px 1px 0 #7a3f22,1px 1px 0 #7a3f22,0 2px 0 #7a3f22,0 -1px 0 #7a3f22,1px 0 0 #7a3f22,-1px 0 0 #7a3f22}
+html body #hud #care{background:#fff!important;border:3px solid #fff!important;border-radius:20px;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #care #name{color:#ef4f86}html body #hud #care #parent{color:#8a5a66}
+html body #hud #care .bar{height:11px;border:2px solid #7a3f22!important;border-radius:99px;background:#f6dfe6;overflow:hidden}
+html body #hud .bar>i{box-shadow:inset 0 3px 0 #ffffff80;border-radius:99px}
+html body #hud #m-food{background:#ff9a3d!important}html body #hud #m-clean{background:#3fb4f5!important}html body #hud #m-happy{background:#ff6f9f!important}html body #hud #m-potty{background:#a87bf0!important}html body #hud #m-energy{background:#6f86f5!important}html body #hud #m-grow{background:#4cc97a!important}
+html body #hud #stars,html body #hud #quest,html body #hud #purse,html body #hud #gems,html body #hud #see-house,html body #hud #zoom button{position:relative;color:#fff!important;text-shadow:var(--nc-ink)!important;border:3px solid #fff!important;border-radius:19px}
+html body #hud #care,html body #hud #stars,html body #hud #quest{position:absolute}
+html body #hud #stars{background:#a07bf5!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #stars b,html body #hud #stars #clock,html body #hud #stars #clock b{color:#fff!important}
+html body #hud #stars .bar{background:#5f3bb0;border:2px solid #fff!important;height:12px;border-radius:99px}html body #hud #stars .bar>i{background:linear-gradient(#ffe783,#ffb52e)!important}
+html body #hud #quest{background:#46c27b!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #purse{background:#ffb52e!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #gems{background:#46aaf5!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #purse img{background:radial-gradient(#fffbe0 60%,#fff0 72%);border-radius:99px}html body #hud #purse img,html body #hud #gems img{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 1px #0003);transform:scale(1.18)}
+html body #hud #purse::after,html body #hud #gems::after{content:"+";flex:none;width:20px;height:20px;margin-right:-5px;border-radius:99px;background:#fff;color:#7a3f22;text-shadow:none;font:800 18px/19px "Baloo 2",Baloo,sans-serif;text-align:center}
+html body #hud #top .round{background:#fff!important;border:3px solid #fff!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #see-house{background:#fa8a5c!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #my-deck{background:#45bdac!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #my-roof{background:#a07bf5!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #add-floor{background:#ff76a3!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important}
+html body #hud #menu,html body #hud #leave{background:#ff76a3!important;box-shadow:var(--nc-rim),0 5px 10px 2px #2b2a1a38!important;text-shadow:var(--nc-ink)!important}
+html body #hud button:active{transform:translateY(3px)}
+
+/* one color family: white tells, pink is tapped, gold and blue are only money */
+html body #hud #stars{background:#fff!important;color:#6b3a2a!important;text-shadow:none!important}
+html body #hud #stars b{color:#ef4f86!important;text-shadow:none!important}html body #hud #stars #clock,html body #hud #stars #clock b{color:#8a5a66!important;text-shadow:none!important}
+html body #hud #stars .bar{background:#f6dfe6;border-color:#7a3f22!important}
+html body #hud #quest{background:#ffe3ec!important;color:#a8325f!important;text-shadow:none!important}
+html body #hud #zoom #my-deck,html body #hud #zoom #my-roof{background:#fff!important;color:#c93a70!important;text-shadow:none!important}
+html body #hud #add-floor,html body #hud #see-house{background:#ff76a3!important}
+</style>
 <script>
 // Happy little sounds for the cover and the town, made here (no sound files). After the game is entered, its own music plays.
 window.ncSound = (() => {
@@ -162,7 +196,7 @@ window.ncSound = (() => {
     } else if (m.nc === 'go') go(String(m.to));
     else if (m.nc === 'backup') { screen('game'); wait(() => window.__cozi && $('cover').querySelector('#had'), () => $('cover').querySelector('#had').click()); }
     else if (m.nc === 'adopt') wait(() => window.__cozi, () => {
-      if (!known()) window.__cozi.newPet({ pet: String(m.pet), player: String(m.player), breed: String(m.coat), birthday: String(m.birthday), rare: !!m.rare, coins: Number(m.coins) || 0, diamonds: Number(m.gems) || 0 });
+      if (!known()) window.__cozi.newPet({ pet: String(m.pet), player: String(m.player), breed: String(m.coat), nc: m.style || undefined, birthday: String(m.birthday), rare: !!m.rare, coins: Number(m.coins) || 0, diamonds: Number(m.gems) || 0 });
       try { sessionStorage.setItem('nc-go', 'map'); } catch { /* the cover comes first then */ }
       location.reload();
     });

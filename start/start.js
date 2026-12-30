@@ -40,6 +40,6 @@
     const button = $('start'); button.disabled = true; button.textContent = 'Going home...';
     const two = v => String(v || 1).padStart(2, '0'), r = prepare();
     try { await keep({ home: await r.home, pet: await r.run }); } catch { /* the town shows its own pet then */ }
-    parent.postMessage({ nc: 'adopt', coat: pet().coat, rare: rare(), coins: money().coins, gems: money().gems, pet: $('n-pet').value.trim(), player: $('n-parent').value.trim(), birthday: two($('month').value) + '-' + two($('day').value) }, '*');
+    parent.postMessage({ nc: 'adopt', style: JSON.parse(JSON.stringify(pet())), coat: pet().coat, rare: rare(), coins: money().coins, gems: money().gems, pet: $('n-pet').value.trim(), player: $('n-parent').value.trim(), birthday: two($('month').value) + '-' + two($('day').value) }, '*');
   };
 })();
