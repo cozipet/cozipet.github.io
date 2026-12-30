@@ -3,8 +3,8 @@
 <meta name="claude:search" content="A map preview for the cozy pet game CoziPet. The town is an island shaped like a cat's face, with streets for eyes, a smile and whiskers, and a paw-shaped pond. Drag and zoom around shops, a cafe, a garden and friends' houses, each with a cat-ear name sign on its roof. Tap a building and the pet runs there. Day, night, weather and seasons change slowly by themselves.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-@font-face{font-family:"Baloo 2";font-weight:700;src:url(baloo-700.woff2)}
-@font-face{font-family:"Baloo 2";font-weight:800;src:url(baloo-800.woff2)}
+@font-face{font-family:"Baloo 2";font-weight:700;src:url(fredoka-600.woff2)}
+@font-face{font-family:"Baloo 2";font-weight:800;src:url(fredoka-700.woff2)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;color-scheme:light}
 body{background:#a9d08e;color:#54343f;font:700 16px/1.25 "Baloo 2",system-ui,sans-serif}
@@ -56,20 +56,22 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=v=>Math.m
 const places=[
 ['Home','home',1500,840,'Your own cozy house.',[1500,928]],
 ['Shop','shop',735,712,'Furniture and pretty things for your home.',[735,800]],
-['Market','market',1015,708,'Fresh fruit and food for your recipes.',[1015,796]],
 ['Pet Mart','mart',1985,708,'Your pet shop. Customers are waiting!',[1985,796]],
 ['Laundry','laundry',2265,712,'Wash and dry, all fluffy again.',0,1],
-['Café','cafe',1240,1501,'Warm drinks and sweet treats.',[1240,1589]],
+['Café','cafe',1240,1501,'',0,1],
 ['Games','games',1760,1501,'Mini-games under the big tent.',[1760,1589]],
 ['Spa','spa',1265,1858,'Bubbles, a bath and a new look.',[1265,1946]],
-['Pet Apartment','flats',1735,1858,'Cozy rooms for rent. Your pet neighbors live here.',[1735,1946]],
-['Garden','garden',620,452,'Plant, water and pick your crops.',[592,540]],
+['Pet Apartment','flats',1735,1858,'',0,1],
+['Garden','garden',620,452,'',0,1],
 ['Balloon Trip','balloon',2385,452,'Fly to a surprise island.',0,1],
 ['Park','park',2545,1586,'Swings, a picnic and fresh air.',0,1],
 ['Luna','luna',330,1254,'Visit your friend Luna.',[330,1342]],
 ['Miso','miso',552,1248,'Visit your friend Miso.',[552,1336]],
 ['Taro','taro',774,1255,'Visit your friend Taro.',[774,1343]],
 ['Fishing','fish',1655,2272,'A quiet pier for catching fish.',0,1]].map(([name,art,x,y,say,stop,soon])=>({name,art,x,y,say,stop,soon}));
+// a place the player has not reached: its look and its name stay a surprise, the sign tells the level
+const opens={mart:7,spa:11,games:2},reached=(()=>{let n=0;try{for(const k of Object.keys(localStorage))if(/^cozy-pet-home-\d+$/.test(k)){const s=JSON.parse(localStorage.getItem(k));if(s&&s.pet)n=Math.max(n,s.level||1,s.was||0)}}catch{}return n||99})();
+const hush=()=>{for(const p of places){const need=opens[p.art];if(p.soon){p.name='Soon';p.say='A new place!'}else if(need&&reached<need){p.shut=need;p.soon=1;p.name='Level '+need;p.say='A surprise opens at level '+need+'!';p.stop=0}}};hush();
 
 // Roads: the only place where the pet walks. Two happy eyes, a smile and whiskers on an island shaped like a cat's face
 const roads=["M560 1010C640 690 1120 690 1200 1010", "M560 1010C455 890 470 680 590 540", "M1200 1010C1190 1160 1090 1290 1000 1420", "M1064 1330C860 1370 520 1310 270 1350", "M1000 1420C930 1600 760 1690 420 1672", "M1000 1420C1050 1640 1430 1650 1500 1420", "M1500 1945C1400 1965 1300 1960 1200 1930", "M2440 1010C2360 690 1880 690 1800 1010", "M2440 1010C2545 890 2530 680 2410 540", "M1800 1010C1810 1160 1910 1290 2000 1420", "M1936 1330C2140 1370 2480 1310 2730 1350", "M2000 1420C2070 1600 2240 1690 2580 1672", "M2000 1420C1950 1640 1570 1650 1500 1420", "M1500 1945C1600 1965 1700 1960 1800 1930", "M1200 1010C1300 900 1700 900 1800 1010", "M1500 1330V1420", "M1500 1420V2090"];
@@ -110,7 +112,7 @@ let base=null,wantLand='',sheet=null,cat=null;const small=(navigator.deviceMemor
 const load=async(f,o)=>createImageBitmap(await(await fetch(f)).blob(),o);
 const setLand=async()=>{const n=land[season()];if(n==wantLand)return;wantLand=n;const b=await load(`map-${n}.webp`,small?{resizeWidth:W,resizeQuality:'high'}:undefined);base?.close();base=b;stale=true;go()};
 const make=(w,h,f)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);f(c.getContext('2d'));return c};
-const ruler=document.createElement('canvas').getContext('2d'),signs={},sign=p=>signs[p.name]??=(()=>{
+const ruler=document.createElement('canvas').getContext('2d'),signs={},sign=p=>signs[p.name+p.art]??=(()=>{
 // A little cat holds each name up on the roof: ears on top, paws over the edge. Every place has its own color
 const g=ruler,big=p.name=='Home',size=big?42:p.soon?28:34,font=`800 ${size}px "Baloo 2",system-ui,sans-serif`;g.font=font;const w=Math.max(96,g.measureText(p.name).width+(p.soon?70:44)),h=size*1.36,[a,b,ink]=p.soon?['#efe6f5','#cdbbdd','#6b5878']:tones[p.art]||['#fff3da','#f3cf97','#7d5038'],W=w+20,H=h+46;
 const c=make(W*2,H*2,q=>{q.scale(2,2);q.translate(10,27);q.lineJoin='round';const ear=(x,d)=>{const s=h*.36;q.beginPath();q.moveTo(x-s*1.05*d,6);q.quadraticCurveTo(x-s*.95*d,-s*1.05,x-s*.5*d,-s*1.15);q.quadraticCurveTo(x+s*.4*d,-s*.8,x+s*1.1*d,6);q.closePath();q.lineWidth=9;q.strokeStyle='#54343f';q.stroke();q.lineWidth=5;q.strokeStyle='#fffaf0';q.stroke();q.fillStyle=b;q.fill();q.beginPath();q.moveTo(x-s*.55*d,4);q.quadraticCurveTo(x-s*.55*d,-s*.5,x-s*.38*d,-s*.6);q.quadraticCurveTo(x+s*.1*d,-s*.4,x+s*.45*d,4);q.fillStyle='#ffc2c8';q.fill()};
@@ -204,18 +206,19 @@ const bounce=p=>{const s=SHEET[p.art];pop.width=s[2];pop.height=s[3];pop.style.c
 const shut=()=>$('card').classList.add('off');
 const inGame=parent!==window,enter=p=>{shut();parent.postMessage({nc:'go',to:p.go||(p.art=='friend'?'friends':p.art)},'*')};let carded=null;
 const open=p=>{if(inGame&&!p.soon&&carded===p&&!$('card').classList.contains('off')){enter(p);return}carded=p;const now=performance.now(),s=SHEET[p.art],c=$('c-img').getContext('2d'),k=Math.min(124/s[2],124/s[3]);bounce(p);c.clearRect(0,0,124,124);c.drawImage(sheet,s[0],s[1],s[2],s[3],62-s[2]*k/2,62-s[3]*k/2,s[2]*k,s[3]*k);
-const add=p.art=='friend';$('c-name').textContent=p.name;$('c-say').textContent=add?`Try it with a sample friend: ${names[friends]}.`:p.say+(p.soon?' Coming soon.':'');$('c-ok').textContent=add?'Add':'OK';$('c-ok').onclick=add?grow:shut;if(inGame){if(add)$('c-say').textContent='Add a friend with their code.';$('c-ok').onclick=p.soon?shut:()=>enter(p);$('card').onclick=p.soon?null:e=>{if(e.target!==$('c-ok'))enter(p)}}$('card').classList.remove('off');if(p.stop){send(p.stop,now);go()}};
+const add=p.art=='friend';$('c-name').textContent=p.name;$('c-say').textContent=add?`Try it with a sample friend: ${names[friends]}.`:p.say+(p.soon&&!p.shut?' Coming soon.':'');$('c-ok').textContent=add?'Add':'OK';$('c-ok').onclick=add?grow:shut;if(inGame){if(add)$('c-say').textContent='Add a friend with their code.';$('c-ok').onclick=p.soon?shut:()=>enter(p);$('card').onclick=p.soon?null:e=>{if(e.target!==$('c-ok'))enter(p)}}$('card').classList.remove('off');if(p.stop){send(p.stop,now);go()}};
 // Friends: each one gets the next free lot and the sign moves on. The game would read this list from J.friends
 const lots=[[690,1570,1658],[470,1586,1674],[2226,1255,1343],[2448,1248,1336],[2670,1254,1342],[2305,1569,1657]],roofs=['peach','mint','gold','luna','miso','taro'],names=['Mochi','Coco','Biscuit','Bean','Pepper','Cloud'];let friends=0;
+const veil=pic=>make(pic.width,pic.height,q=>{q.drawImage(pic,0,0);const done={};for(const p of places)if(p.soon&&!done[p.art]&&SHEET[p.art]){done[p.art]=1;const[a,b,w,h]=SHEET[p.art],c=make(w,h,k=>{k.drawImage(pic,a,b,w,h,0,0,w,h);k.globalCompositeOperation='source-atop';const l=k.createLinearGradient(0,0,0,h);l.addColorStop(0,'#d9c9f2');l.addColorStop(.6,'#b9a4dd');l.addColorStop(1,'#9c86c4');k.globalAlpha=.965;k.fillStyle=l;k.fillRect(0,0,w,h);k.globalAlpha=1;const s=k.createLinearGradient(0,0,w,0);s.addColorStop(0,'#ffffff66');s.addColorStop(.3,'#ffffff00');s.addColorStop(.8,'#5b457a00');s.addColorStop(1,'#5b457a55');k.fillStyle=s;k.fillRect(0,0,w,h);const f=Math.min(w,h)*.42;k.font='800 '+f+'px "Baloo 2",system-ui,sans-serif';k.textAlign='center';k.textBaseline='middle';k.lineJoin='round';k.lineWidth=f*.2;k.strokeStyle='#6b5878';k.strokeText('?',w/2,h*.66);k.fillStyle='#fff';k.fillText('?',w/2,h*.66)});q.clearRect(a,b,w,h);q.drawImage(c,a,b)}});
 const plus={name:'Add friend',art:'friend',x:lots[0][0],y:lots[0][1]};places.push(plus);
-const list=p=>{const b=document.createElement('button');b.textContent=p.name+(p.soon?' (coming soon)':'');b.onclick=()=>open(p);b.onfocus=()=>{fly=0;if(b.matches(':focus-visible'))look(p.x,p.y-60)};$('list').append(b)};
+const list=p=>{const b=document.createElement('button');b.textContent=p.name+(p.soon&&!p.shut?' (coming soon)':'');b.onclick=()=>open(p);b.onfocus=()=>{fly=0;if(b.matches(':focus-visible'))look(p.x,p.y-60)};$('list').append(b)};
 const grow=()=>{const k=friends++,p={name:names[k],art:roofs[k],x:lots[k][0],y:lots[k][1],say:`Visit your friend ${names[k]}.`,stop:[lots[k][0],lots[k][2]]};places.push(p);stale=true;go();bounce(p);list(p);if(lots[friends])[plus.x,plus.y]=lots[friends];else places.splice(places.indexOf(plus),1);shut()};
 places.forEach(list);
 // First you see the whole island, then the view flies down to your home. Touching the map stops it
 let fly=0;const arrive=()=>{z=least();look(1500,1000)};for(const e of['pointerdown','wheel'])addEventListener(e,()=>fly=0,{capture:true,passive:true});
 size();z=least();look(W/2,H/2);addEventListener('resize',size);
 sky(0);gray={rain:.5,cloudy:.28,snow:.12}[weather]||0;
-Promise.all([load('sheet.webp').then(b=>sheet=b),load('cat.webp').then(b=>cat=b),setLand(),document.fonts.load('800 33px "Baloo 2"').catch(()=>{})]).then(()=>{cast();readTint();stamps();stale=true;go();document.body.dataset.ready=1;arrive();if(inGame)ownPet()});
+Promise.all([load('sheet.webp').then(b=>sheet=b),load('cat.webp').then(b=>cat=b),setLand(),document.fonts.load('800 33px "Baloo 2"').catch(()=>{})]).then(()=>{sheet=veil(sheet);cast();readTint();stamps();stale=true;go();document.body.dataset.ready=1;arrive();if(inGame)ownPet()});
 // the pet the player just styled: its own running pictures, and its house with it at the window
 addEventListener('message',e=>{if(!inGame||e.source!==parent||!e.data||!e.data.friends)return;for(const f of e.data.friends.slice(friends,lots.length)){const k=friends++,p={name:f.name,go:f.id,art:roofs[k],x:lots[k][0],y:lots[k][1],say:f.say,stop:[lots[k][0],lots[k][2]]};places.push(p);list(p);stale=true;if(lots[friends])[plus.x,plus.y]=lots[friends];else if(places.includes(plus))places.splice(places.indexOf(plus),1)}go()});
 addEventListener('message',e=>{if(e.source!==parent||!e.data||!(e.data.pet||e.data.home))return;if(e.data.pet)document.body.classList.remove('nopet');if(e.data.pet)cat=e.data.pet;if(e.data.home){sheet=make(sheet.width,sheet.height,q=>{q.drawImage(sheet,0,0);const s=SHEET.home;q.clearRect(s[0],s[1],s[2],s[3]);q.drawImage(e.data.home,s[0],s[1])});stale=true}petFrame='';showPet();go()});
