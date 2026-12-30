@@ -179,9 +179,14 @@ window.ncSound = (() => {
   // a pet that is already saved is never touched
   const known = () => { try { return Object.keys(localStorage).some(k => { if (!/^cozy-pet-(slot-\d+(-copy)?|save-2)$/.test(k)) return false; try { const s = JSON.parse(localStorage.getItem(k)); return !!(s && (s.pet || s.breed)); } catch { return true; } }); } catch { return false; } };
   const screen = s => { window.ncSound.mode(s); nc.hidden = s === 'game'; cov.classList.toggle('off', s !== 'cover'); map.classList.toggle('off', s !== 'map'); if (s === 'game' || (s === 'map' && mapReady)) drop(); };
-  map.addEventListener('load', () => { if (!map.getAttribute('src')) return; mapReady = true; if (!map.classList.contains('off')) drop(); });
+  // the town is painted: only then may the big game file take the phone's time
+  let painted; const town = new Promise(ok => { painted = ok; });
+  const ahead = () => { if (fetched) return; const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = './assets/game.js'; document.head.append(l); }; // fetched, not started
+  const calm = ms => new Promise(ok => setTimeout(ok, ms));
+  const boot = async () => { loadMap(); await town; await calm(map.classList.contains('off') ? 0 : 500); game(); start(); show(); };
+  map.addEventListener('load', () => { if (!map.getAttribute('src')) return; const t0 = performance.now(); (function look() { const d = map.contentDocument; if (performance.now() - t0 < 6000 && !(d?.body?.dataset.ready && d.getElementById('scene').width > 300)) return setTimeout(look, 16); mapReady = true; if (!map.classList.contains('off')) drop(); setTimeout(painted, 60); setTimeout(ahead, 400); })(); });
   const wait = (ready, then) => { if (ready()) then(); else setTimeout(() => wait(ready, then), 100); };
-  const loadMap = () => { if (!map.getAttribute('src')) { map.onload = show; map.src = 'start/map.html'; } };
+  const loadMap = () => { if (!map.getAttribute('src')) { map.src = 'start/map.html'; } };
   // the friends' houses, and the pet as the game draws it when the new start has not made its own pictures
   let walking = null;
   const styled = () => new Promise(done => { try { const open = indexedDB.open('cozi-nc', 1); open.onupgradeneeded = () => open.result.createObjectStore('pic'); open.onerror = () => done(false); open.onsuccess = () => { const q = open.result.transaction('pic').objectStore('pic').get('pet'); q.onsuccess = () => done(!!q.result); q.onerror = () => done(false); }; } catch { done(false); } });
@@ -196,7 +201,7 @@ window.ncSound = (() => {
   const PLACE = { shop: '#nav [data-open="shop"]', market: '#nav-recipes', mart: '#supply', flats: '#rooms', cafe: '#work', spa: '#spa-go', garden: '#plot', games: '#games', friends: '#nav-friends' };
   const go = to => {
     const mine = ++job; start();
-    if (to === 'home' || to === 'shop') screen('game');
+    if (!(window.__cozi && $('cover').hidden)) { const b = map.contentDocument?.getElementById('c-ok'); if (b) { b.textContent = 'Opening...'; const c = b.closest('#card'); c.classList.remove('off'); wait(() => !nc.isConnected || nc.hidden, () => c.classList.add('off')); } }
     wait(() => mine !== job || (window.__cozi && $('cover').hidden), () => {
       if (mine !== job) return;
       // a place the player has not reached is hidden in the game: the town says so and nothing opens
@@ -216,7 +221,7 @@ window.ncSound = (() => {
     if (e.source !== cov.contentWindow && e.source !== map.contentWindow) return;
     const m = e.data || {};
     if (m.nc === 'play') {
-      game(); window.__town.show(); start(); full();
+      loadMap(); screen('map'); full(); boot();
     } else if (m.nc === 'go') go(String(m.to));
     else if (m.nc === 'backup') { screen('game'); wait(() => window.__cozi && $('cover').querySelector('#had'), () => $('cover').querySelector('#had').click()); }
     else if (m.nc === 'adopt') wait(() => window.__cozi, () => {
@@ -228,14 +233,14 @@ window.ncSound = (() => {
   let back = null; try { back = sessionStorage.getItem('nc-go'); sessionStorage.removeItem('nc-go'); } catch { /* storage is off */ }
   let covered = false;
   const playCover = () => cov.contentDocument?.getElementById('play')?.click();
-  big.onclick = () => { window.ncSound.cheer(); full(); early = true; big.className = 'on'; game(); if (covered) playCover(); };
+  big.onclick = () => { window.ncSound.cheer(); full(); early = true; big.className = 'on'; if (known()) { loadMap(); screen('map'); boot(); } else { game(); if (covered) playCover(); } };
   cov.addEventListener('load', () => {
     covered = true;
-    if (early) playCover(); else if (!map.classList.contains('off')) drop(); else requestAnimationFrame(() => requestAnimationFrame(() => { if (!early) drop(); }));
-    setTimeout(() => { game(); if (known()) { loadMap(); start(); } }, 60);
+    if (early) { if (!known()) playCover(); } else if (!map.classList.contains('off')) drop(); else requestAnimationFrame(() => requestAnimationFrame(() => { if (!early) drop(); }));
+    setTimeout(() => { if (known()) loadMap(); else game(); }, 60);
   });
-  setTimeout(game, 5000);
+  setTimeout(() => { if (known()) boot(); else game(); }, known() ? 9000 : 5000);
   cov.src = 'start/index.html' + (known() ? '#known' : '');
-  if (known() && back === 'map') { drop(); game(); loadMap(); start(); screen('map'); }
+  if (known() && back === 'map') { big.style.visibility = 'hidden'; screen('map'); boot(); }
 })();</script>
 </body></html>
