@@ -3,7 +3,7 @@
 <style>@font-face{font-family:"Baloo 2";font-weight:500 700;src:url(fredoka-600.woff2);font-display:swap}@font-face{font-family:"Baloo 2";font-weight:800;src:url(fredoka-700.woff2);font-display:swap}</style><style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 :root{--ink:#54343f;--line:#6b4652;--paper:#fff4e6}
-html,body{height:100%;margin:0;overflow:hidden}body{background:#71c4f0;color:var(--ink);color-scheme:light;font:700 15px/1.2 'Baloo 2',ui-rounded,sans-serif;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;overflow:hidden}body{background:#fff0e2;color:var(--ink);color-scheme:light;font:700 15px/1.2 'Baloo 2',ui-rounded,sans-serif;user-select:none;-webkit-user-select:none}
 main{position:absolute;left:0;top:0;width:100vw;height:100dvh;overflow:clip;container-type:size;--side:clamp(340px,47cqw,560px)}
 .turned main{width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
 #room{position:absolute;inset:0;background:linear-gradient(#0000 64%,#c98a9c 64%,#c98a9c 64.8%,#fff1ea 64.8%,#fff1ea 66.5%,#e9b9a3 66.5%,#dba48e),repeating-linear-gradient(90deg,#f9ccd9 0 34px,#f6c0d0 34px 68px)}
@@ -127,7 +127,7 @@ const known = () => { try { return Object.keys(localStorage).some(k => { if (!/^
 if (location.hash === '#known' || known()) { $('play').onclick = () => say({ nc: 'play' }); return; }
 new MutationObserver(() => { if (document.body.dataset.at === 'ready') parent.postMessage({ nc: 'naming' }, '*'); }).observe(document.body, { attributes: true, attributeFilter: ['data-at'] });
 let wanted = false; $('play').onclick = () => { wanted = true; $('play').classList.add('on'); };
-const had = document.createElement('button'); had.id = 'had'; had.className = 'soft'; had.textContent = 'I have a backup'; had.onclick = () => say({ nc: 'backup' }); $('cover').append(had);
+
 const oops = why => parent.postMessage({ nc: 'oops', why }, '*');
 const load = (src, left = 3) => new Promise(ok => { const s = document.createElement('script'); s.src = src + (left < 3 ? '?' + left : ''); s.onload = ok; s.onerror = () => { s.remove(); if (left) setTimeout(() => load(src, left - 1).then(ok), 1500); else oops('net'); }; document.body.append(s); });
 addEventListener('unhandledrejection', () => { if ($('load') || !window.__full) oops('broken'); });
