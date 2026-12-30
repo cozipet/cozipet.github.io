@@ -128,7 +128,9 @@ if (location.hash === '#known' || known()) { $('play').onclick = () => say({ nc:
 new MutationObserver(() => { if (document.body.dataset.at === 'ready') parent.postMessage({ nc: 'naming' }, '*'); }).observe(document.body, { attributes: true, attributeFilter: ['data-at'] });
 let wanted = false; $('play').onclick = () => { wanted = true; $('play').classList.add('on'); };
 const had = document.createElement('button'); had.id = 'had'; had.className = 'soft'; had.textContent = 'I have a backup'; had.onclick = () => say({ nc: 'backup' }); $('cover').append(had);
-const load = src => new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = ok; document.body.append(s); });
+const oops = why => parent.postMessage({ nc: 'oops', why }, '*');
+const load = (src, left = 3) => new Promise(ok => { const s = document.createElement('script'); s.src = src + (left < 3 ? '?' + left : ''); s.onload = ok; s.onerror = () => { s.remove(); if (left) setTimeout(() => load(src, left - 1).then(ok), 1500); else oops('net'); }; document.body.append(s); });
+addEventListener('unhandledrejection', () => { if ($('load') || !window.__full) oops('broken'); });
 requestAnimationFrame(() => setTimeout(() => load('try.js').then(() => { window.__rest = load('more.js').then(() => window.__moreShapes(window.__more)).then(() => { window.__full = true; window.__more = null; parent.postMessage({ nc: 'dressed' }, '*'); }); return load('art.js'); }).then(() => load('start.js')).then(function done() {
   if ($('load')) { setTimeout(done, 60); return; }
   $('play').classList.remove('on'); if (wanted) $('play').click();
