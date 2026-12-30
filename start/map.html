@@ -17,11 +17,15 @@ body{background:#a9d08e;color:#54343f;font:700 16px/1.25 "Baloo 2",system-ui,san
 #pet.hop canvas{animation:hop .45s}@keyframes hop{45%{transform:translateY(-20px)}}
 #boat{width:0;height:0;will-change:transform;z-index:2;transform:translate(-400px,2395px)}#boat canvas{animation:rock 4s ease-in-out infinite;transform-origin:50% 90%}@keyframes rock{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(4px)}}#pop{z-index:1;transform-origin:50% 100%}
 #pop.on{animation:pop .34s}@keyframes pop{35%{transform:scale(1.07)}70%{transform:scale(1.02)}}
-.duck{animation:duck 16s ease-in-out infinite}@keyframes duck{45%{transform:translate(120px,-14px)}50%{transform:translate(120px,-14px) scaleX(-1)}95%{transform:scaleX(-1)}}
+.duck{animation:duck 20s ease-in-out infinite}@keyframes duck{0%,100%{transform:none}48%{transform:translate(104px,-12px)}50%{transform:translate(104px,-12px)}98%{transform:none}}
+.duck canvas{animation:turn 20s step-end infinite}@keyframes turn{0%{transform:none}49%{transform:scaleX(-1)}}
+.duck div{position:absolute;left:0;top:0;animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(2px) rotate(1.5deg)}}
+.duck i{position:absolute;border-radius:50%;left:-34px;top:-17px;width:68px;height:21px;border:2.5px solid #ffffffb8;border-top-color:#ffffff30;animation:ring 2.6s ease-out infinite}.duck i+i{left:-24px;top:-13px;width:48px;height:14px;background:radial-gradient(#2f7fa870,#2f7fa800 72%);border:0;animation:none}@keyframes ring{0%{transform:scale(.72);opacity:.95}100%{transform:scale(1.3);opacity:0}}
 .smoke{width:22px;height:22px;border-radius:50%;background:#fff;opacity:0;animation:smoke 4.5s linear infinite}@keyframes smoke{15%{opacity:.7}100%{opacity:0;transform:translate(34px,-105px) scale(2.6)}}
 .fly{width:12px;height:12px;border-radius:50%;background:radial-gradient(#fffbd0,#ffe96b88 45%,#ffe96b00);opacity:0;display:none}.night .fly{display:block;animation:fly 5s ease-in-out infinite}
 @keyframes fly{25%{opacity:1;transform:translate(30px,-30px) scale(1.6)}60%{opacity:.2;transform:translate(-20px,-55px)}80%{opacity:1}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}#fx[hidden]{display:none}
+#world.still *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){#world *{animation:none!important}}
 .ui{position:fixed;z-index:5}
 h1{left:16px;top:12px;margin:0;padding:4px 20px 2px;font-size:24px;line-height:1.3;background:#fffaf0;border:3px solid #54343f;border-radius:99px;pointer-events:none}
@@ -139,10 +143,10 @@ p('M30 176C60 188 140 188 176 176','#ffffff99',0);p('M98 22V144','',9);p('M106 3
 q.fillStyle='#ef8d9b';for(const[x,y,a,b]of[[128,108,11,9],[115,94,4.5,6],[124,87,4.500,6],[134,88,4.500,6],[142,96,4.500,6]]){q.beginPath();q.ellipse(x,y,a,b,0,0,7);q.fill()}p('M20 140H182C178 166 160 182 140 182H62C42 182 26 166 20 140Z',gr('#e8b685','#b97b4f',140,182));p('M26 152H177','',0);q.strokeStyle='#fff4e0';q.lineWidth=5;q.beginPath();q.moveTo(27,152);q.lineTo(175,152);q.stroke()};
 let petPic,boatPic,boatArt,duckPics=[],pop;
 const cast=()=>{const p=actor('div','pet');p.innerHTML='<i></i>';petPic=document.createElement('canvas');petPic.width=190;petPic.height=209;p.append(petPic);boatArt=make(300,300,drawBoat);boatPic=document.createElement('canvas');boatPic.width=300;boatPic.height=300;boatPic.style.cssText='position:absolute;left:-100px;top:-185px;width:200px;height:200px';actor('div','boat').append(boatPic);
-for(const[a,c]of[[1385,1262],[1450,1296]])duckPics.push(sprite('duck',actor('div','','duck',`left:${a}px;top:${c}px;animation-delay:-${a%11}s`)));for(let i=0;i<3;i++)actor('div','','smoke',`left:1593px;top:502px;animation-delay:-${i*1.5}s`);for(let i=0;i<7;i++)actor('div','','fly',`left:${(i*433)%2300+350}px;top:${(i*617)%1300+600}px;animation-delay:-${i*.9}s`);pop=actor('canvas','pop')};
+for(const[a,c]of[[1385,1262],[1450,1296]]){const d=actor('div','','duck',`left:${a}px;top:${c}px;animation-delay:-${a%11}s`);d.innerHTML='<i></i><i></i><div></div>';const p=sprite('duck',d.lastChild);p.style.animationDelay=`-${a%11}s`;p.style.scale='.86';p.style.top='-47px';duckPics.push(p)}for(let i=0;i<3;i++)actor('div','','smoke',`left:1593px;top:502px;animation-delay:-${i*1.5}s`);for(let i=0;i<7;i++)actor('div','','fly',`left:${(i*433)%2300+350}px;top:${(i*617)%1300+600}px;animation-delay:-${i*.9}s`);pop=actor('canvas','pop')};
 // The pet is a real 3D model, photographed ahead of time: 8 directions with 8 running steps each, and a row for standing still
 let petFrame='';const showPet=()=>{const run=!!me.trip,row=run?((Math.round(me.turn/(Math.PI/4))%8)+8)%8:8,col=run?Math.floor(me.step/(2*Math.PI)*8)%8:Math.floor(performance.now()/250)%8,k=row+','+col+tint;$('pet').style.transform=`translate(${me.x}px,${me.y}px)`;if(k!=petFrame){petFrame=k;stamp(petPic,cat,[col*190,row*209,190,209])}};
-const stampBoat=()=>stamp(boatPic,boatArt,[0,0,300,300],boat.dir<0),stamps=()=>{if(!boatPic)return;stampBoat();view.style.background=mix('#74bfe0');for(const d of duckPics)stamp(d,sheet,SHEET.duck);showPet()};
+const stampBoat=()=>stamp(boatPic,boatArt,[0,0,300,300],boat.dir<0),stamps=()=>{if(!boatPic)return;stampBoat();view.style.background=mix('#74bfe0');for(const d of duckPics){stamp(d,sheet,SHEET.duck);const q=d.getContext('2d'),w=d.width,h=d.height;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='destination-out';const cut=q.createLinearGradient(0,h*.66,0,h*.8);cut.addColorStop(0,'#0000');cut.addColorStop(.55,'#000a');cut.addColorStop(1,'#000');q.fillStyle=cut;q.fillRect(0,h*.66,w,h);q.globalCompositeOperation='source-atop';const wet=q.createLinearGradient(0,h*.48,0,h*.72);wet.addColorStop(0,'#5fb9dc00');wet.addColorStop(1,'#5fb9dcb0');q.fillStyle=wet;q.fillRect(0,0,w,h);q.globalCompositeOperation='source-over'}showPet()};
 const cheer=()=>{const p=$('pet');p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')};
 
 // Little shapes in the water: a heart, a paw and a fish island, and small fish. Nothing on land moves.
@@ -174,7 +178,8 @@ if(me.trip){walk(now,dt);showPet()}
 if(stale&&!fingers.size&&!me.trip)paint();
 world.style.transform=`translate(${x}px,${y}px) scale(${z})`;if(me.trip||vx||vy||stale&&!fingers.size)requestAnimationFrame(frame);else on=false};
 // Four times a second: clock, weather, boat, and the pet's little idle movements
-setInterval(()=>{if(document.hidden||!base||!sheet||!cat)return;sky(.25);setLand();readTint();drive(.25);if(!me.trip)showPet();
+const away=()=>{try{const f=frameElement;return f&&(f.classList.contains('off')||f.parentNode.hidden)}catch{return false}};
+setInterval(()=>{const off=away();if(world.off!==off){world.off=off;world.classList.toggle('still',off);if(boat.run)off?boat.run.pause():boat.run.play()}if(off||document.hidden||!base||!sheet||!cat)return;sky(.25);setLand();readTint();drive(.25);if(!me.trip)showPet();
 const want=calm||['sunny','cloudy','clear'].includes(weather)?'':weather;if(want&&!kind){kind=want;$('fx').hidden=false;requestAnimationFrame(fall)}fxWant=want},250);
 // Rain, snow and leaves have their own light layer at 30 pictures a second, and it is off on a clear day
 let fxWant='',fxLast=0;const fx=$('fx').getContext('2d');const fall=now=>{if(now-fxLast<31){requestAnimationFrame(fall);return}const dt=Math.min(.06,(now-fxLast)/1000),t=now/1000,c=fx.canvas;fxLast=now;if(c.width!=vw||c.height!=vh){c.width=vw;c.height=vh}else fx.clearRect(0,0,vw,vh);
