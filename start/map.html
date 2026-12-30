@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #card button{background:linear-gradient(#ffe783,#ffb938);flex:none}
 #list{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:640px){h1{display:none}#now{position:fixed;left:14px;top:12px;font-size:15px}}
-</style><style>body.nopet #pet{display:none}#card{cursor:pointer}</style></head><body>
+@media(max-height:480px){.ui{zoom:.8}#tools button{position:relative}#tools button:after{content:"";position:absolute;inset:-4px}}</style><style>body.nopet #pet{display:none}#card{cursor:pointer}</style></head><body>
 <div id="view" role="img" aria-label="Map of the neighborhood"><div id="world"><canvas id="scene"></canvas></div></div><canvas id="fx" aria-hidden="true" hidden></canvas>
 <h1 class="ui">Neighborhood</h1>
 <div class="ui" id="tools"><span id="now" role="status"></span><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></div>
