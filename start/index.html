@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Create Your Pet try-out</title>
 <meta name="claude:search" content="A try-out of the first minutes of a cartoon pet game. A box in the rain holds a random pet, the player styles it on a round platform in a dressing room with test coins and diamonds, and then writes the names and the birthday. Start opens a neighborhood map where the styled pet walks.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap"><style>
+<style>@font-face{font-family:"Baloo 2";font-weight:500 700;src:url(baloo-700.woff2);font-display:swap}@font-face{font-family:"Baloo 2";font-weight:800;src:url(baloo-800.woff2);font-display:swap}</style><style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 :root{--ink:#54343f;--line:#6b4652;--paper:#fff4e6}
 html,body{height:100%;margin:0;overflow:hidden}body{background:var(--ink);color:var(--ink);color-scheme:light;font:700 15px/1.2 'Baloo 2',ui-rounded,sans-serif;user-select:none;-webkit-user-select:none}
@@ -55,7 +55,7 @@ body.away #main>:not(#nbhd){visibility:hidden!important}body.away #main>:not(#nb
 .v-l{transform:translate(-14px)}.v-r{transform:translate(36px)}@container (max-aspect-ratio:17/10){.v-l{transform:translate(50px)}.v-r{transform:translate(-40px)}.act.board{margin-left:4%}.act.bike{margin-left:-5.500%}.act.sit{margin-left:-2%}}
 @keyframes v-bob{0%,100%{transform:none}50%{transform:translateY(-2%) rotate(1.200deg)}}@keyframes v-hop{0%,100%{transform:scale(1.04,.95)}18%{transform:scale(.98,1.03)}50%{transform:translateY(-16%)}82%{transform:scale(.98,1.03)}}@keyframes v-roll{0%,100%{transform:translateX(-10%)}50%{transform:translateX(12%)}}@keyframes v-ride{0%,100%{transform:translateX(9%)}50%{transform:translateX(-9%)}}@keyframes v-spin{0%,100%{transform:none}50%{transform:rotate(-74deg)}}@keyframes v-shake{0%,100%{transform:none}50%{transform:translateY(-1%)}}
 @media(prefers-reduced-motion:reduce){.village *{animation:none!important}}
-#load,#dev,#nbhd{display:none!important}#had{position:absolute;right:14px;bottom:12px;z-index:5}#play.on{filter:brightness(.9);transform-origin:center}</style></head><body data-at="cover"><main id="main"><div id="room" aria-hidden="true"><img id="s1" src="walk-in-closet.svg" alt=""><img id="s2" src="dresser.svg" alt=""><img id="s3" src="grand-mirror.svg" alt=""><img id="s4" src="plant.svg" alt=""></div><div id="free"></div>
+#load,#dev,#nbhd{display:none!important}#had{position:absolute;right:14px;bottom:12px;z-index:5}#snd{position:absolute;left:14px;bottom:12px;z-index:5;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center}#play.on{filter:brightness(.9);transform-origin:center}</style></head><body data-at="cover"><main id="main"><div id="room" aria-hidden="true"><img id="s1" src="walk-in-closet.svg" alt=""><img id="s2" src="dresser.svg" alt=""><img id="s3" src="grand-mirror.svg" alt=""><img id="s4" src="plant.svg" alt=""></div><div id="free"></div>
 <canvas id="view" tabindex="0" role="img" aria-label="Your pet on its stand. Use the left and right arrow keys to turn it."></canvas><div id="plate"></div>
 <div id="who" class="sign"><span id="kind"></span></div>
 <div id="money"><span class="sign"><img src="coin.svg" alt="Coins"><span id="coins"></span></span><span class="sign"><img src="diamond.svg" alt="Diamonds"><span id="gems"></span></span></div>
@@ -93,6 +93,13 @@ body.away #main>:not(#nbhd){visibility:hidden!important}body.away #main>:not(#nb
 <div id="nbhd" hidden><iframe id="nbhd-map" title="Neighborhood map"></iframe><button id="nbhd-back" class="soft">Back</button></div>
 </main><script>(() => {
 const $ = i => document.getElementById(i), say = m => parent.postMessage(m, '*');
+// happy sounds: a phone allows them only after a touch
+const sound = f => { try { const s = parent.ncSound; if (s) return f(s); } catch { /* opened on its own */ } };
+addEventListener('pointerup', () => sound(s => s.wake()), true);
+addEventListener('click', e => sound(s => { if (!e.target.closest) return; if (e.target.closest('#play')) s.cheer(); else if (e.target.closest('#snd')) return; else if (e.target.closest('button,[role=button]')) s.pop(); }), true);
+const horn = on => '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#54343f" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="#54343f" stroke-width="2" stroke-linecap="round" d="' + (on ? 'M15.5 8.5q3 3.5 0 7M18.5 6q5 6 0 12' : 'M15.5 9.5l5 5M20.5 9.5l-5 5') + '"/></svg>';
+const snd = document.createElement('button'); snd.id = 'snd'; snd.className = 'soft'; snd.setAttribute('aria-label', 'Sound'); snd.innerHTML = horn(sound(s => s.on()) ?? true); snd.onclick = () => sound(s => { snd.innerHTML = horn(s.toggle()); }); $('cover').append(snd);
+sound(s => s.wake());
 const known = () => { try { return Object.keys(localStorage).some(k => { if (!/^cozy-pet-(slot-\d+(-copy)?|save-2)$/.test(k)) return false; try { const s = JSON.parse(localStorage.getItem(k)); return !!(s && (s.pet || s.breed)); } catch { return true; } }); } catch { return false; } };
 if (location.hash === '#known' || known()) { $('play').onclick = () => say({ nc: 'play' }); return; }
 let wanted = false; $('play').onclick = () => { wanted = true; $('play').classList.add('on'); };
