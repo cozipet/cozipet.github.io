@@ -104,6 +104,10 @@ html body #hud #quest[data-n]{font-size:0}html body #hud #quest[data-n]::before{
 @media (height<=480px){html body #hud #top,html body #hud #zoom,html body #hud #status{zoom:.84}html body #hud #menu,html body #hud #snap{zoom:.86}}
 .myhouse.three{max-width:760px}.myhouse.three .spots{grid-auto-columns:calc(33.33% - 5px)}@media (height<=480px){.myhouse.three{max-width:540px}.myhouse.three .spot{aspect-ratio:1.9}}
 html body #hud #status>div:last-child{display:flex;gap:9px}html body #hud #status>div:last-child>*{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important}
+/* the food tray */
+html body #tray.feed .foods{overflow-y:hidden;padding-bottom:3px}html body #tray.feed .foods .tool{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:92px;height:82px;min-height:0;padding:4px 3px}html body #tray.feed .foods .tool[hidden]{display:none}html body #tray.feed .foods .tool img{height:38px;width:auto;margin:0}html body #tray.feed .foods .tool>span{height:auto;max-height:none;margin:0;padding:0;border:0;background:none;box-shadow:none;font-size:13.5px;line-height:15px;text-align:center;white-space:normal;overflow:visible}
+html body #tray.feed{flex-direction:column;gap:4px;overflow:visible}html body #tray.feed>p{margin:0;padding:1px 8px 0;font-size:15px;font-weight:800;line-height:1.25;color:#d6336c;white-space:nowrap}html body #tray.feed .foods{display:flex;gap:6px;overflow-x:auto}
+html body #tray.feed [data-free]{position:relative}html body #tray.feed [data-free]::after{content:attr(data-free);position:absolute;top:3px;right:3px;padding:0 7px;border-radius:9px;background:#46b36b;color:#fff;font-size:12px;font-weight:800;line-height:17px}
 </style>
 <script>
 addEventListener("DOMContentLoaded",function(){var d=document,h=d.getElementById("hud");if(!h)return;var s=d.createElement("div");s.id="status";var r=d.createElement("div");h.insertBefore(s,h.firstChild);s.appendChild(d.getElementById("care"));s.appendChild(r);r.appendChild(d.getElementById("stars"));r.appendChild(d.getElementById("quest"))})
