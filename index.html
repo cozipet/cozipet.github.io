@@ -507,6 +507,8 @@ window.ncSound = (() => {
   window.__town = { pass: false, show: () => { const had = map.getAttribute('src'); loadMap(); screen('map'); if (had) show(); } };
   const drawn = then => { if (!waitFrom) return then(); nc.dataset.see = 1; let n = 3, over = 0; const end = () => { if (over) return; over = 1; then(); }, sync = () => { try { const c = document.querySelector('#game canvas,canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); } catch { /* no picture to wait for */ } }, step = () => { if (n === 1) sync(); n-- ? requestAnimationFrame(step) : end(); }; step(); setTimeout(end, 4000); };
   let started = false, job = 0;
+  // the game is there: its cover is gone, or it holds the birthday party, which the player has to see and tap
+  const party = () => $('cover').classList.contains('party'), there = () => window.__cozi && ($('cover').hidden || party());
   // a new version: on the cover it comes by itself, in the game the player says when
   window.__at = () => nc.hidden ? 'game' : waitFrom || early || cov.classList.contains('off') ? 'way' : (cov.contentDocument?.body?.dataset.at || 'cover') === 'cover' ? 'cover' : 'way';
   const tell = s => { $('nc-new').hidden = s !== 'coming' || window.__at() !== 'cover'; }; if (window.__upd) { window.__upd.on = tell; tell(window.__upd.state); }
@@ -514,8 +516,8 @@ window.ncSound = (() => {
   const PLACE = { shop: '#nav [data-open="shop"]', market: '#nav-recipes', mart: '#supply', flats: '#rooms', cafe: '#work', spa: '#spa-go', garden: '#plot', games: '#games', friends: '#nav-friends' };
   const go = to => {
     const mine = ++job;
-    if (!(window.__cozi && $('cover').hidden)) { waiting(true); map.classList.add('off'); afterPaint(start); } else start();
-    wait(() => mine !== job || (window.__cozi && $('cover').hidden && (to !== 'home' || !$('hud').hidden)), () => {
+    if (!there()) { waiting(true); map.classList.add('off'); afterPaint(start); } else start();
+    wait(() => mine !== job || there(), () => {
       if (mine !== job) return;
       // a place the player has not reached is hidden in the game: the town says so and nothing opens
       const door = PLACE[to] ? document.querySelector(PLACE[to]) : to === 'home' ? null : $('nav-map'); // a friend or a neighbor
