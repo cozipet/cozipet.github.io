@@ -7,7 +7,7 @@
 @font-face{font-family:"Baloo 2";font-weight:800;src:url(fredoka-700.woff2)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;color-scheme:light}
-body{background:#a9d08e;color:#54343f;font:700 16px/1.25 "Baloo 2",system-ui,sans-serif}
+body{background:#489ee3;color:#54343f;font:700 16px/1.25 "Baloo 2",system-ui,sans-serif}
 #view{position:fixed;inset:0;overflow:scroll;overscroll-behavior:none;scrollbar-width:none;touch-action:pan-x pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#view::-webkit-scrollbar{display:none}#pad{position:relative;overflow:hidden;contain:strict}
 #view.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
@@ -109,7 +109,7 @@ if($('now').textContent!=t){$('now').textContent=t;try{localStorage['cozi-map-sk
 
 // Pictures
 let base=null,wantLand='',sheet=null,cat=null;const small=(navigator.deviceMemory||4)<=2;
-const load=async(f,o)=>createImageBitmap(await(await fetch(f)).blob(),o);
+const load=async(f,o,n=0)=>{try{const r=await fetch(f);if(!r.ok)throw Error(f);return await createImageBitmap(await r.blob(),o)}catch(e){if(n>7)throw e;await new Promise(k=>setTimeout(k,400*(n+1)));return load(f,o,n+1)}};
 const setLand=async()=>{const n=land[season()];if(n==wantLand)return;wantLand=n;const b=await load(`map-${n}.webp`,small?{resizeWidth:W,resizeQuality:'high'}:undefined);base?.close();base=b;stale=true;go()};
 const make=(w,h,f)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);f(c.getContext('2d'));return c};
 const ruler=document.createElement('canvas').getContext('2d'),signs={},sign=p=>signs[p.name+p.art]??=(()=>{
@@ -231,7 +231,7 @@ places.forEach(list);
 let fly=0;const arrive=()=>{z=least();look(1500,1000)};for(const e of['pointerdown','wheel'])addEventListener(e,()=>fly=0,{capture:true,passive:true});
 size();z=least();look(W/2,H/2);addEventListener('resize',size);
 sky(0);gray={rain:.5,cloudy:.28,snow:.12}[weather]||0;
-Promise.all([load('sheet.webp').then(b=>sheet=b),load('cat.webp').then(b=>cat=b),setLand(),document.fonts.load('800 33px "Baloo 2"').catch(()=>{})]).then(()=>{sheet=veil(sheet);cast();readTint();stamps();stale=true;go();document.body.dataset.ready=1;arrive();if(inGame)ownPet()});
+Promise.all([load('sheet.webp').then(b=>sheet=b),inGame?cat=make(8,8,()=>{}):load('cat.webp').then(b=>cat=b),setLand(),document.fonts.load('800 33px "Baloo 2"').catch(()=>{})]).then(()=>{sheet=veil(sheet);cast();readTint();stamps();stale=true;go();document.body.dataset.ready=1;arrive();if(inGame)ownPet()});
 // the pet the player just styled: its own running pictures, and its house with it at the window
 addEventListener('message',e=>{if(!inGame||e.source!==parent||!e.data||!e.data.friends)return;for(const f of e.data.friends.slice(friends,lots.length)){const k=friends++,p={name:f.name,go:f.id,art:roofs[k],x:lots[k][0],y:lots[k][1],say:f.say,stop:[lots[k][0],lots[k][2]]};places.push(p);list(p);stale=true;if(lots[friends])[plus.x,plus.y]=lots[friends];else if(places.includes(plus))places.splice(places.indexOf(plus),1)}go()});
 addEventListener('message',e=>{if(e.source!==parent||!e.data||!(e.data.pet||e.data.home))return;if(e.data.pet)document.body.classList.remove('nopet');if(e.data.pet)cat=e.data.pet;if(e.data.home){sheet=make(sheet.width,sheet.height,q=>{q.drawImage(sheet,0,0);const s=SHEET.home;q.clearRect(s[0],s[1],s[2],s[3]);q.drawImage(e.data.home,s[0],s[1])});stale=true}petFrame='';showPet();go()});
