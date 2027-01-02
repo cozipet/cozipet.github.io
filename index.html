@@ -501,8 +501,8 @@ window.ncSound = (() => {
   let painted; const town = new Promise(ok => { painted = ok; });
   const ahead = () => { if (window.__pre) return; const get = f => fetch('start/' + f + '.js').then(r => r.ok ? r.text() : null).catch(() => null); window.__pre = { try: get('try'), more: get('more') }; for (const f of ['game', 'art-house']) if (!document.getElementById('pre-' + f)) { const k = document.createElement('link'); k.id = 'pre-' + f; k.rel = 'modulepreload'; k.href = './assets/' + f + '.js'; document.head.append(k); } }; // fetched, not started
   const calm = ms => new Promise(ok => setTimeout(ok, ms));
-  const moving = () => performance.now() - (window.__mapTouch ?? -1e9) < 400 && !map.classList.contains('off'), ncStill = window.ncStill = async most => { const end = performance.now() + (most || 6000); while (moving() && performance.now() < end) await calm(60); };
-  window.ncMoving = moving;
+  const moving = () => !!holding || performance.now() - (window.__mapTouch ?? -1e9) < 400 && !map.classList.contains('off'), ncStill = window.ncStill = async most => { const end = performance.now() + (most || 6000); while (moving() && performance.now() < end) await calm(60); };
+  window.ncMoving = moving; window.ncWaiting = () => !!waitFrom; window.ncMap = () => !nc.hidden && !map.classList.contains('off') && cov.classList.contains('off');
   const boot = async () => { loadMap(); await town; await townSeen; await calm(map.classList.contains('off') ? 0 : 450); await ncStill(6000); game(); start(); show(); };
   map.addEventListener('load', () => { if (!map.getAttribute('src')) return; const t0 = performance.now(); let late = false; (function look() { const d = map.contentDocument; if (!(d?.body?.dataset.ready && d.getElementById('scene').width > 300)) { if (!late && holding && performance.now() - t0 > 30000) { late = true; oops('slow'); } return setTimeout(look, 16); } mapReady = true; if (late) err.hidden = true; if (!map.classList.contains('off') && !holding) drop(); setTimeout(painted, 60); setTimeout(ahead, 400); })(); });
   const wait = (ready, then) => { if (ready()) then(); else setTimeout(() => wait(ready, then), 25); };
@@ -516,7 +516,7 @@ window.ncSound = (() => {
     if (!await styled()) { try { walking ??= window.__cozi.walk(); to.postMessage({ pet: await walking }, '*'); } catch (e) { console.warn('town pet', e); walking = null; } }
   });
   window.__town = { pass: false, show: () => { const had = map.getAttribute('src'); loadMap(); screen('map'); if (had) show(); } };
-  const drawn = then => { if (!waitFrom) return then(); nc.dataset.see = 1; let n = 3, over = 0; const end = () => { if (over) return; over = 1; then(); }, sync = () => { try { const c = document.querySelector('#game canvas,canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); } catch { /* no picture to wait for */ } }, step = () => { if (n === 1) sync(); n-- ? requestAnimationFrame(step) : end(); }; step(); setTimeout(end, 4000); };
+  const drawn = then => { if (!waitFrom) return then(); if (window.ncStreet === false && performance.now() - waitFrom < 20000 && !drawn.t) { const end = performance.now() + 2500; drawn.t = 1; wait(() => window.ncStreet !== false || performance.now() > end, () => { drawn(then); drawn.t = 0; }); return; } nc.dataset.see = 1; let n = 2, over = 0; const end = () => { if (over) return; over = 1; then(); }, sync = () => { try { const c = document.querySelector('#game canvas,canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); } catch { /* no picture to wait for */ } }, step = () => { if (n === 1) sync(); n-- ? requestAnimationFrame(step) : end(); }; step(); setTimeout(end, 4000); };
   let started = false, job = 0;
   // the game is there: its cover is gone, or it holds the birthday party, which the player has to see and tap
   const party = () => $('cover').classList.contains('party'), there = () => window.__cozi && ($('cover').hidden || party());
@@ -571,7 +571,8 @@ window.ncSound = (() => {
     if (early) { if (!known()) playCover(); } else if (!map.classList.contains('off')) { if (!holding) drop(); } else requestAnimationFrame(() => requestAnimationFrame(() => { if (!early) drop(); }));
     setTimeout(() => { if (known()) { if (townOpen()) loadMap(); else ahead(); if (!townOpen()) setTimeout(() => { game(); start(); }, 350); } }, 60);
   });
-  if (known()) setTimeout(() => { if (townOpen()) boot(); else game(); }, 9000);
+  // still on the cover with the town ready: the house is made ready now
+  if (known()) { if (townOpen()) town.then(() => setTimeout(boot, 5000)); else setTimeout(game, 9000); }
   // just styled: the house opens by itself, and nothing else takes the phone's time
   if (known() && back === 'home') { straight(); return; }
   cov.src = 'start/index.html' + (known() ? '#known' : '');
