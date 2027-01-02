@@ -499,7 +499,9 @@ window.ncSound = (() => {
   let painted; const town = new Promise(ok => { painted = ok; });
   const ahead = () => { if (window.__pre) return; const get = f => fetch('start/' + f + '.js').then(r => r.ok ? r.text() : null).catch(() => null); window.__pre = { try: get('try'), more: get('more') }; for (const f of ['game', 'art-house']) if (!document.getElementById('pre-' + f)) { const k = document.createElement('link'); k.id = 'pre-' + f; k.rel = 'modulepreload'; k.href = './assets/' + f + '.js'; document.head.append(k); } }; // fetched, not started
   const calm = ms => new Promise(ok => setTimeout(ok, ms));
-  const boot = async () => { loadMap(); await town; await townSeen; await calm(map.classList.contains('off') ? 0 : 450); game(); start(); show(); };
+  const moving = () => performance.now() - (window.__mapTouch ?? -1e9) < 400 && !map.classList.contains('off'), ncStill = window.ncStill = async most => { const end = performance.now() + (most || 6000); while (moving() && performance.now() < end) await calm(60); };
+  window.ncMoving = moving;
+  const boot = async () => { loadMap(); await town; await townSeen; await calm(map.classList.contains('off') ? 0 : 450); await ncStill(6000); game(); start(); show(); };
   map.addEventListener('load', () => { if (!map.getAttribute('src')) return; const t0 = performance.now(); (function look() { const d = map.contentDocument; if (performance.now() - t0 < 6000 && !(d?.body?.dataset.ready && d.getElementById('scene').width > 300)) return setTimeout(look, 16); mapReady = true; if (!map.classList.contains('off')) drop(); setTimeout(painted, 60); setTimeout(ahead, 400); })(); });
   const wait = (ready, then) => { if (ready()) then(); else setTimeout(() => wait(ready, then), 25); };
   const loadMap = () => { if (!map.getAttribute('src')) { map.src = 'start/map.html'; } };

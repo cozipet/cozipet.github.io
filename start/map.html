@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;color-scheme:light}
 body{background:#a9d08e;color:#54343f;font:700 16px/1.25 "Baloo 2",system-ui,sans-serif}
-#view{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#view{position:fixed;inset:0;overflow:scroll;overscroll-behavior:none;scrollbar-width:none;touch-action:pan-x pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#view::-webkit-scrollbar{display:none}#pad{position:relative;overflow:hidden;contain:strict}
 #view.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #world>*{position:absolute;left:0;top:0;pointer-events:none}#world canvas{display:block}
@@ -41,7 +41,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #list{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:640px){h1{display:none}#now{position:fixed;left:14px;top:12px;font-size:15px}}
 @media(max-height:480px){.ui{zoom:.8}#tools button{position:relative}#tools button:after{content:"";position:absolute;inset:-4px}}</style><style>body.nopet #pet{display:none}#card{cursor:pointer}</style></head><body>
-<div id="view" role="img" aria-label="Map of the neighborhood"><div id="world"><canvas id="scene"></canvas></div></div><canvas id="fx" aria-hidden="true" hidden></canvas>
+<div id="view" role="img" aria-label="Map of the neighborhood"><div id="pad"><div id="world"><canvas id="scene"></canvas></div></div></div><canvas id="fx" aria-hidden="true" hidden></canvas>
 <h1 class="ui">Neighborhood</h1>
 <div class="ui" id="tools"><span id="now" role="status"></span><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></div>
 <nav id="list" aria-label="Places"></nav>
@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <script>{
 // The whole town is drawn once onto one flat canvas. Panning and zooming only move that picture,
 // which the phone's graphics chip does almost for free. Only the pet redraws, and only while it runs.
-const $=i=>document.getElementById(i),view=$('view'),world=$('world'),scene=$('scene'),g=scene.getContext('2d'),W=3000,H=2420,TOP=100,R=1.5;
+const $=i=>document.getElementById(i),view=$('view'),world=$('world'),scene=$('scene'),flat=(()=>{try{return scene.getContext('bitmaprenderer')}catch{return null}})(),pen=!flat?scene:typeof OffscreenCanvas!='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap&&(()=>{try{return new OffscreenCanvas(8,8).getContext('2d')}catch{}})()?new OffscreenCanvas(8,8):document.createElement('canvas'),g=pen.getContext('2d'),W=3000,H=2420,TOP=100,R=1.5;
 const SHEET={"home":[0,0,519,536,330,341,8],"balloon":[521,0,321,477,190,293.6,12],"garden":[844,0,519,459,330,290,8],"games":[0,538,399,382,250,238.6,8],"cafe":[401,538,399,382,250,238.6,8],"park":[802,538,396,378,240,227.4,12],"flats":[0,922,362,347,225,214.8,8],"spa":[364,922,332,332,205,205,8],"laundry":[698,922,329,316,195,186.1,12],"shop":[1029,922,324,311,200,190.9,8],"market":[0,1271,324,311,200,190.9,8],"mart":[326,1271,324,311,200,190.9,8],"luna":[652,1271,324,311,200,190.9,8],"miso":[978,1271,324,311,200,190.9,8],"taro":[0,1584,324,311,200,190.9,8],"peach":[326,1584,324,311,200,190.9,8],"mint":[652,1584,324,311,200,190.9,8],"gold":[978,1584,324,311,200,190.9,8],"friend":[0,1897,264,276,160,168,8],"fish":[266,1897,284,255,165,145.6,12],"bus":[552,1897,231,144,138,79.3,8],"duck":[785,1897,117,108,62,55.8,8],"lock":[904,1897,63,67,26,28.6,8]}; // name: x, y, width, height on the sheet, then map width, map height, margin
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=v=>Math.max(0,Math.min(1,v));
 // name, picture, x, y (feet), words, stop on the road, coming soon
@@ -135,7 +135,10 @@ const bits=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),s:.6+Ma
 // Camera
 let vw=0,vh=0,dpr=1,z=1,x=0,y=0,vx=0,vy=0,stale=true;
 const size=()=>{vw=innerWidth;vh=innerHeight;const d=dpr;dpr=Math.min(devicePixelRatio||1,2);if(d!=dpr)stale=true;keep()};
-const EDGE={l:30,r:2970,t:60,b:2420},least=()=>Math.max(vw/(EDGE.r-EDGE.l),vh/(EDGE.b-EDGE.t)),mid=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,v)),keep=()=>{z=Math.min(1.4,Math.max(least(),z));x=mid(x,vw-EDGE.r*z,-EDGE.l*z);y=mid(y,vh-EDGE.b*z,-EDGE.t*z);go()};
+const EDGE={l:30,r:2970,t:60,b:2420},least=()=>Math.max(vw/(EDGE.r-EDGE.l),vh/(EDGE.b-EDGE.t)),mid=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,v)),keep=()=>{z=Math.min(1.4,Math.max(least(),z));x=mid(x,vw-EDGE.r*z,-EDGE.l*z);y=mid(y,vh-EDGE.b*z,-EDGE.t*z);push=true;go()};
+// x and y follow the phone's own scrolling. Only a zoom, a look() or a mouse writes the place back
+let push=true,padZ=0,quiet=0,held=0;const pad=$('pad'),place=()=>{if(z!=padZ){padZ=z;pad.style.width=Math.max(vw,(EDGE.r-EDGE.l)*z)+'px';pad.style.height=Math.max(vh,(EDGE.b-EDGE.t)*z)+'px';world.style.transform=`translate(${-EDGE.l*z}px,${-EDGE.t*z}px) scale(${z})`}if(push){push=false;const a=-x-EDGE.l*z,b=-y-EDGE.t*z;if(Math.abs(view.scrollLeft-a)>.6)view.scrollLeft=a;if(Math.abs(view.scrollTop-b)>.6)view.scrollTop=b}};
+let rest=0;const busy=()=>{quiet=performance.now()+350;if(!rest){world.classList.add('still');const look=()=>{const left=quiet-performance.now();if(left>0||held)rest=setTimeout(look,Math.max(60,left));else{rest=0;if(!world.off)world.classList.remove('still')}};rest=setTimeout(look,350)}try{if(parent!==window)parent.__mapTouch=parent.performance.now()}catch{}};
 const zoom=(f,cx=vw/2,cy=vh/2)=>{const o=z;z=Math.min(1.4,Math.max(least(),z*f));x=cx-(cx-x)*z/o;y=cy-(cy-y)*z/o;keep()},look=(a,b)=>{x=vw/2-a*z;y=vh/2-b*z;keep()};
 
 // One tint for evening, night and clouds together
@@ -170,21 +173,22 @@ for(const[a,b,k,d,c]of[[1150,200,1,1,'#ffa98a'],[1225,160,.7,1,'#ffd45e'],[1850,
 const put=p=>{const s=SHEET[p.art],k=big(p)/R,w=s[2]*k,h=s[3]*k,x=p.x-w/2,y=p.y-h+s[6]*big(p);if(p.soon){g.globalAlpha=.8;g.drawImage(sheet,s[0],s[1],s[2],s[3],x,y,w,h);g.globalAlpha=1;return}const o=pic(p),e=o.e*k;g.drawImage(o.c,x-e,y-e,w+e*2,h+e*2)};
 // a small plaza in front of a place that is open. No haze, no glow (the owner, 2 January: it looked like smoke)
 const stage=()=>{for(const p of places){if(p.soon||p.art=='friend')continue;const home=p.art=='home',w=SHEET[p.art][4]*big(p);for(const[a,c]of[[1.05,'#e9cf9f'],[1,'#fff3da']]){g.fillStyle=c;g.beginPath();g.ellipse(p.x,p.y-4+(a>1?5:0),w*.56*a,w*(home?.15:.14)*a,0,0,7);g.fill()}}};
-const p2=p=>p.soon;const paint=()=>{const k=small?.75:1,cw=W*k,ch=(H+TOP)*k,x0=0,y0=-TOP,x1=W,y1=H;if(scene.width!=Math.round(cw)){scene.width=cw;scene.height=ch;scene.style.cssText=`left:0;top:${-TOP}px;width:${W}px;height:${H+TOP}px`}stale=false;
+const p2=p=>p.soon;const paint=()=>{const k=small?.75:1,cw=W*k,ch=(H+TOP)*k,x0=0,y0=-TOP,x1=W,y1=H;if(pen.width!=Math.round(cw)){pen.width=cw;pen.height=ch;scene.style.cssText=`left:0;top:${-TOP}px;width:${W}px;height:${H+TOP}px`}stale=false;
 g.setTransform(k,0,0,k,0,TOP*k);g.imageSmoothingQuality='medium';g.drawImage(base,0,-TOP,W,H+TOP);seaDecor();
 const wet=clamp(gray*3-.85);if(wet)for(const[a,b,w]of puddles){g.globalAlpha=wet;g.fillStyle='#9cc9dc';g.beginPath();g.ellipse(a,b,w,w*.4,0,0,7);g.fill();g.fillStyle='#e4f6fb';g.beginPath();g.ellipse(a-w*.25,b-w*.1,w*.35,w*.1,0,0,7);g.fill()}
 g.globalAlpha=.6;g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';g.beginPath();for(const[a,b]of waves){g.moveTo(a-24,b);g.quadraticCurveTo(a-12,b-10,a,b);g.quadraticCurveTo(a+12,b+10,a+24,b)}g.stroke();g.globalAlpha=1;
 stage();for(const p of[...places].sort((a,b)=>!p2(b)-!p2(a)||a.y-b.y)){put(p);const l=tag(p);g.drawImage(l.c,p.x-l.w/2,signAt(p)-l.h*.55,l.w,l.h)}
 if(tint){g.globalCompositeOperation='multiply';g.fillStyle=tint;g.fillRect(x0,y0,x1-x0,y1-y0);g.globalCompositeOperation='source-over'}
-if(dark>.4){g.globalAlpha=clamp((dark-.4)*2)*.8;for(const p of places)if(!p.soon&&p.art!='friend'){const w=SHEET[p.art][4]*1.35*big(p);g.drawImage(glow,p.x-w/2,p.y-SHEET[p.art][5]*big(p)*.36-w*.4,w,w*.8)}for(const[a,b]of lamps)g.drawImage(glow,a-95,b-95,190,190);g.globalAlpha=1}};
+if(dark>.4){g.globalAlpha=clamp((dark-.4)*2)*.8;for(const p of places)if(!p.soon&&p.art!='friend'){const w=SHEET[p.art][4]*1.35*big(p);g.drawImage(glow,p.x-w/2,p.y-SHEET[p.art][5]*big(p)*.36-w*.4,w,w*.8)}for(const[a,b]of lamps)g.drawImage(glow,a-95,b-95,190,190);g.globalAlpha=1}show()};
+let shows=0;const give=b=>{if(scene.width!=b.width||scene.height!=b.height){scene.width=b.width;scene.height=b.height}flat.transferFromImageBitmap(b)},show=()=>{if(!flat)return;if(pen.transferToImageBitmap){give(pen.transferToImageBitmap());return}const n=++shows;createImageBitmap(pen).then(b=>{if(n==shows)give(b);else b.close()})};
 
 // This loop runs only while the map is moving or the pet runs, then it stops completely
 let on=false,last=0;const fingers=new Map,go=()=>{if(!on){on=true;last=0;requestAnimationFrame(frame)}};
 const frame=now=>{const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;if(!base||!sheet||!cat){on=false;return}
 if(!fingers.size&&(vx||vy)){x+=vx*dt*1000;y+=vy*dt*1000;const f=Math.exp(-dt*5);vx*=f;vy*=f;if(Math.abs(vx)+Math.abs(vy)<.03)vx=vy=0;keep()}
 if(me.trip){walk(now,dt);showPet()}
-if(stale&&!fingers.size&&!me.trip)paint();
-world.style.transform=`translate(${x}px,${y}px) scale(${z})`;if(me.trip||vx||vy||stale&&!fingers.size)requestAnimationFrame(frame);else on=false};
+if(stale&&!fingers.size&&!held&&now>quiet&&!me.trip)paint();
+place();if(me.trip||vx||vy)requestAnimationFrame(frame);else{on=false;if(stale)setTimeout(go,Math.max(30,quiet-now))}};
 // Four times a second: clock, weather, boat, and the pet's little idle movements
 const away=()=>{try{const f=frameElement;return f&&(f.classList.contains('off')||f.parentNode.hidden)}catch{return false}};
 setInterval(()=>{const off=away();if(world.off!==off){world.off=off;world.classList.toggle('still',off);if(boat.run)off?boat.run.pause():boat.run.play()}if(off||document.hidden||!base||!sheet||!cat)return;sky(.25);setLand();readTint();drive(.25);if(!me.trip)showPet();
@@ -202,10 +206,13 @@ requestAnimationFrame(fall)};
 // Touch
 $('in').onclick=()=>zoom(1.3);$('out').onclick=()=>zoom(1/1.3);
 view.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.004),e.clientX,e.clientY)},{passive:false});
-let moved=0,lastMove=0;view.addEventListener('pointerdown',e=>{if(!fingers.size)moved=0;vx=vy=0;fingers.set(e.pointerId,[e.clientX,e.clientY]);lastMove=e.timeStamp});
+view.addEventListener('scroll',()=>{busy();if(push)return;x=-EDGE.l*z-view.scrollLeft;y=-EDGE.t*z-view.scrollTop},{passive:true});
+let two=null,pinched=0;const touches=e=>{held=e.touches.length;busy();if(held){vx=vy=0}if(held==2){const[a,b]=e.touches,g=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),X=(a.clientX+b.clientX)/2,Y=(a.clientY+b.clientY)/2;if(two){x=-EDGE.l*z-view.scrollLeft;y=-EDGE.t*z-view.scrollTop;if(Math.abs(g/two[0]-1)>.004){zoom(g/two[0],X,Y);two=[g]}}else two=[g];pinched=e.timeStamp}else two=null};for(const n of['touchstart','touchmove','touchend','touchcancel'])view.addEventListener(n,touches,{passive:true});
+view.addEventListener('click',e=>{if(e.pointerType=='mouse'&&moved>8||e.timeStamp-pinched<350)return;tap(e.clientX,e.clientY)});
+let moved=0,lastMove=0;view.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')return;if(!fingers.size)moved=0;vx=vy=0;fingers.set(e.pointerId,[e.clientX,e.clientY]);lastMove=e.timeStamp});
 addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const o=[...fingers.values()],gap=()=>Math.hypot(o[0][0]-o[1][0],o[0][1]-o[1][1]),d=o.length>1?gap():0,dx=e.clientX-f[0],dy=e.clientY-f[1];f[0]=e.clientX;f[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(moved>8)view.classList.add('drag');x+=dx/o.length;y+=dy/o.length;
 if(d)zoom(gap()/d,(o[0][0]+o[1][0])/2,(o[0][1]+o[1][1])/2);else{const ms=Math.max(4,e.timeStamp-lastMove);vx=vx*.6+dx/ms*.4;vy=vy*.6+dy/ms*.4;keep()}lastMove=e.timeStamp});
-const lift=e=>{if(!fingers.delete(e.pointerId))return;go();if(!fingers.size){view.classList.remove('drag');if(moved<=8||e.timeStamp-lastMove>80)vx=vy=0;if(moved<=8&&e.type=='pointerup')tap(e.clientX,e.clientY)}else vx=vy=0;moved+=9*fingers.size};
+const lift=e=>{if(!fingers.delete(e.pointerId))return;go();if(!fingers.size){view.classList.remove('drag');if(moved<=8||e.timeStamp-lastMove>80)vx=vy=0;}else vx=vy=0;moved+=9*fingers.size};
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 const tap=(cx,cy)=>{const a=(cx-x)/z,b=(cy-y)/z,hit=places.filter(p=>{const s=SHEET[p.art],k=p.soon?1:big(p);return Math.abs(a-p.x)<s[4]*k*.46&&b>p.y-s[5]*k*.96&&b<p.y||Math.abs(a-p.x)<tag(p).w/2&&b>=p.y-16&&b<p.y+48}).sort((p,q)=>q.y-p.y)[0];if(hit)open(hit)};
 const bounce=p=>{const s=SHEET[p.art],m=big(p);pop.width=s[2];pop.height=s[3];pop.style.cssText=`left:${p.x-s[2]*m/R/2}px;top:${p.y-s[3]*m/R+s[6]*m}px;width:${s[2]*m/R}px;height:${s[3]*m/R}px;display:block`;stamp(pop,sheet,s);const l=tag(p),k=R/m,q=pop.getContext('2d');q.drawImage(l.c,s[2]/2-l.w*k/2,(signAt(p)-l.h*.55-p.y+s[3]*m/R-s[6]*m)*k,l.w*k,l.h*k);pop.className='';void pop.offsetWidth;pop.className='on';pop.onanimationend=()=>pop.style.display='none'};
